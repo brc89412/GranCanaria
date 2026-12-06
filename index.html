@@ -154,6 +154,15 @@ p{margin:0 0 10px}
 .planswitch .seg{background:var(--surface)}
 .planswitch .seg button[aria-pressed=true]{background:var(--pri);color:var(--pri-ink)}
 .dayhero{min-height:250px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pchoice{display:flex;flex-direction:column;text-align:left;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:0 0 0 1px var(--line);opacity:.78}
+.pchoice.on{box-shadow:0 0 0 3px var(--pri);opacity:1}
+.pchoice .ph{height:92px}
+.pc-tx{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
+.pc-k{font-size:11.5px;font-weight:800;color:var(--pri)}
+.pchoice b{font-family:var(--display);font-size:16px;line-height:1.2}
+.pc-l{font-size:12.5px;line-height:1.35}
+.pc-f{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;opacity:.95}
 .meta b{font-weight:700}
 .tl{margin-top:8px}
@@ -1226,7 +1235,7 @@ function focusCard(b, label, cls, t) {
   return '<button class="focus ' + cls + '" data-a="openb" data-v="' + b.id + '">' + ph(p ? photoKey(p.k) : null, '', dayColor(b.d)) + '<span class="tx"><span class="when tnum">' + label + ', ' + fmt(b.a0) + ' to ' + fmt(b.a1) + '</span><h3>' + b.t + '</h3><span class="sub">' + b.p + '</span>' + prog + '</span></button>';
 }
 function dayTiles(cur) {
-  return '<div class="scroller">' + DAYS.map((x, i) => '<button class="dtile' + (i === cur ? ' today' : '') + '" data-a="gotoday" data-v="' + i + '">' + ph(i === 3 && state.plan === 'B' ? DAYMETA[3].heroB : DAYMETA[i].hero, '', dayColor(i)) + '<span><b>' + x.short + (wxFor(i) ? ' ' + WMO(wxFor(i).code)[0] + ' ' + wxFor(i).max + '°' : '') + '</b><em>' + x.theme + '</em></span></button>').join('') + '</div>';
+  return '<div class="scroller">' + DAYS.map((x, i) => '<button class="dtile' + (i === cur ? ' today' : '') + '" data-a="gotoday" data-v="' + i + '">' + ph(i === 3 && state.plan === 'B' ? DAYMETA[3].heroB : DAYMETA[i].hero, '', dayColor(i)) + '<span><b>' + x.short + (i === 3 ? ', Plan ' + state.plan : '') + (wxFor(i) ? ' ' + WMO(wxFor(i).code)[0] + ' ' + wxFor(i).max + '°' : '') + '</b><em>' + x.theme + '</em></span></button>').join('') + '</div>';
 }
 function viewNow() {
   const t = islandNow(), d = dayOf(t), before = t < FIRST, after = t > LAST;
@@ -1240,13 +1249,13 @@ function viewNow() {
     const rem = FIRST - t, dd = Math.floor(rem / 1440), hh = Math.floor(rem % 1440 / 60), mm = rem % 60;
     hero = '<div class="kicker">11 to 15 December 2026</div><h1>Gran Canaria</h1><p class="line">Five days, one car, from dawn on the summits to boleros after midnight.</p>';
     body = '<h2>Wheels up in</h2><div class="count tnum"><div><b>' + dd + '</b><span>days</span></div><div><b>' + hh + '</b><span>hours</span></div><div><b>' + mm + '</b><span>minutes</span></div></div>' +
-      '<p class="sub">Island time is the same as UK time in December.</p>';
+      '<p class="sub">Island time is the same as UK time in December.</p>' + planSwitch('two plans to choose from.');
   } else if (after) {
     hero = '<div class="kicker">Hasta la próxima</div><h1>Gran Canaria</h1><p class="line">The extras in the Plan tab are a ready-made list for next time.</p>';
   } else {
     hero = '<div class="kicker">' + D.name + ' ' + D.short.split(' ')[1] + ' December' + (show === 3 ? (state.plan === 'A' ? ', Plan A' : ', Plan B') : '') + '</div><h1>' + D.theme + '</h1><p class="line">' + D.line + '</p>';
     body = strip(show, t) + (cur ? focusCard(cur, 'Now', '', t) : '<div class="box"><b>Free time.</b> Nothing scheduled right now. The Plan tab has extras for this area.</div>') + (nxt ? focusCard(nxt, 'Next', 'next') : '');
-    if (show === 3 || (show === 2 && t % 1440 > 1080)) body += planSwitch('Monday: pick a plan. You can switch at any time.');
+    if (show >= 1 && show <= 3) body += planSwitch(show === 3 ? 'which plan today?' : 'two plans to choose from.');
     const ev = EVENTS.filter(e => e.d === show);
     if (ev.length) body += '<h2>On today</h2>' + ev.map(e => '<div class="ev"><div class="when tnum">' + e.s + '</div><div><b>' + e.t + '</b><p class="sub">' + e.p + '</p></div></div>').join('');
   }
@@ -1259,9 +1268,13 @@ function viewNow() {
     CHECKS.map(c => '<button class="check" role="checkbox" aria-checked="' + !!state.checks[c.id] + '" data-a="check" data-v="' + c.id + '"><span class="bx"></span><span><span class="tx">' + c.t + '</span><small>' + c.s + '</small></span></button>').join('') + '</div></div>';
 }
 function planSwitch(text) {
-  return '<div class="planswitch"><p>' + text + '</p><div class="seg"><button data-a="plan" data-v="A" aria-pressed="' + (state.plan === 'A') + '">Plan A: the south</button><button data-a="plan" data-v="B" aria-pressed="' + (state.plan === 'B') + '">Plan B: Güigüí</button></div></div>';
+  const opt = (v, key, title, line, facts) => '<button class="pchoice' + (state.plan === v ? ' on' : '') + '" data-a="plan" data-v="' + v + '" aria-pressed="' + (state.plan === v) + '">' + ph(key, '', v === 'A' ? DCOL[3] : MONB) +
+    '<span class="pc-tx"><span class="pc-k">' + (state.plan === v ? 'Chosen: ' : '') + 'Plan ' + v + '</span><b>' + title + '</b><span class="pc-l">' + line + '</span><span class="pc-f">' + facts + '</span></span></button>';
+  return '<div class="planswitch"><p><b>Monday 14:</b> ' + text + '</p><div class="pgrid">' +
+    opt('A', 'dunas', 'The south', 'Temisas, the Tirajana caldera, Fataga’s palm canyon, sunset on the Maspalomas dunes.', 'Easy walks, about 150 km of driving') +
+    opt('B', 'guigui', 'Güigüí hike', 'A wild black-sand beach between 500 m cliffs, reached only on foot, then sunset at Mirador del Balcón.', 'Hard, 11–12 km, 5–6 h, start 07:00') +
+    '</div><p class="sub small" style="margin:8px 0 0">Tap to switch. The plan, times, map route and Today view all follow your choice.</p></div>';
 }
-
 /* ================= PLAN ================= */
 function cardHtml(b, n, t) {
   const p = b.pin ? pin(b.pin) : null, done = !!state.done[b.id], live = t >= b.a0 && t < b.a1;
@@ -1294,7 +1307,7 @@ function viewPlan() {
     '<div class="hero dayhero" style="border-radius:0 0 24px 24px;padding-top:24px">' + ph(d === 3 && state.plan === 'B' ? DAYMETA[3].heroB : DAYMETA[d].hero, '', col) +
     '<div class="kicker">' + D.name + ' ' + D.short.split(' ')[1] + ' December' + (d === 3 ? ', Plan ' + state.plan : '') + '</div><h1 style="font-size:32px">' + D.theme + '</h1><p class="line">' + D.line + '</p>' +
     '<div class="meta tnum"><span>Sunrise <b>' + s.rise + '</b></span><span>Sunset <b>' + s.set + '</b></span>' + (w ? '<span>' + WMO(w.code)[0] + ' <b>' + w.min + '–' + w.max + '°C</b>, rain ' + (w.rain ?? '–') + '%</span>' : '<span>Coast <b>20–24°C</b></span>') + (rt ? '<span>' + I.car.replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px;stroke:#fff;fill:none;stroke-width:2"') + ' <b>' + rt.km + ' km</b>, about ' + Math.round(rt.min / 5) * 5 + ' min driving</span>' : '') + '</div></div>' +
-    (d === 3 ? planSwitch('Decide on the morning, or switch now. Times, map and route all follow your choice.') : '') +
+    (d === 3 ? planSwitch('decide on the morning, or now.') : '') +
     strip(d, t) + '<div class="tl">' + tl + '</div>' +
     '<div class="box warm"><b>If the weather turns.</b> ' + (DAYMETA[d].rain) + '</div>' +
     '<div class="acts"><button class="btn pri" data-a="dayonmap" data-v="' + d + '">' + I.map.replace('<svg', '<svg') + ' See this day on the map</button></div>' +
@@ -1433,19 +1446,27 @@ function viewKnow() {
 /* ================= MAP ================= */
 let map = null, mk = {}, dayLayers = [], extraLayers = {}, routeLayers = [], baseLayer, satLayer, userMk, activeMk = null;
 const CATCOL = { eat: '#D99419', night: '#8A4FB8', shop: '#EF6F4C', park: '#6B5A50', market: '#8C5A2B' };
+/* map entries: 0..4 are days (Monday uses the chosen plan); 'A'/'B' force a Monday plan */
+function mapEntries() {
+  if (state.mapDay === 'all') return [[0], [1], [2], [3, 'A'], [3, 'B'], [4]];
+  if (state.mapDay === '3A') return [[3, 'A']];
+  if (state.mapDay === '3B') return [[3, 'B']];
+  return [[+state.mapDay]];
+}
+function withPlan(p, fn) { if (!p) return fn(); const keep = state.plan; state.plan = p; try { return fn(); } finally { state.plan = keep; } }
+const entryColor = (d, p) => d === 3 ? ((p || state.plan) === 'B' ? MONB : DCOL[3]) : DCOL[d];
 function mapStops() {
-  const days = state.mapDay === 'all' ? [0, 1, 2, 3, 4] : [+state.mapDay];
-  return days.flatMap(d => stopsForDay(d).map(s => ({ ...s, d })));
+  return mapEntries().flatMap(([d, p]) => withPlan(p, () => stopsForDay(d)).map(s => ({ ...s, d, p })));
 }
 function viewMap() {
-  const days = [['all', 'All days', '']].concat(DAYS.map((x, i) => [String(i), x.short, dayColor(i)]));
+  const days = [['all', 'All days', ''], ['0', 'Fri 11', DCOL[0]], ['1', 'Sat 12', DCOL[1]], ['2', 'Sun 13', DCOL[2]], ['3A', 'Mon A: south', DCOL[3]], ['3B', 'Mon B: Güigüí', MONB], ['4', 'Tue 15', DCOL[4]]];
   const lays = [['eat', 'Eat'], ['night', 'Night'], ['shop', 'Shops'], ['market', 'Markets'], ['park', 'Parking']];
   if (!window.L) return '<div class="maplist">' + '<p class="sub">The map library did not load (no signal?). Here are the stops; Navigate links still work.</p>' + mapStops().map(s => placeItem(s.b.pin, DAYS[s.d].short + ' ' + fmt(s.b.a0) + ', ' + s.b.t)).join('') + '</div>';
   return '<div class="mapwrap"><div id="map" role="region" aria-label="Map of the trip"></div>' +
     '<div class="mtop"><div class="chips">' + days.map(c => '<button class="chip" data-a="mapday" data-v="' + c[0] + '" aria-pressed="' + (state.mapDay === c[0]) + '">' + (c[2] ? '<i style="--c:' + c[2] + '"></i>' : '') + c[1] + '</button>').join('') + '</div>' +
     '<div class="chips">' + lays.map(c => '<button class="chip" data-a="layer" data-v="' + c[0] + '" aria-pressed="' + !!state.layers[c[0]] + '"><i style="--c:' + CATCOL[c[0]] + '"></i>' + c[1] + '</button>').join('') + '</div></div>' +
     '<div class="mtools"><button data-a="mapfit" aria-label="Fit the route">' + I.fit + '</button><button data-a="locate" aria-label="Show where I am">' + I.locate + '</button><button data-a="sat" aria-pressed="' + state.sat + '" aria-label="Satellite view">' + I.sat + '</button></div>' +
-    '<div class="carousel" id="carousel">' + mapStops().map(s => { const p = pin(s.b.pin); return '<button class="mcard" data-a="openb" data-v="' + s.b.id + '" data-mid="' + s.b.id + '" style="--dc:' + dayColor(s.d) + '">' + ph(photoKey(p.k), '', dayColor(s.d)) + '<span style="min-width:0"><span class="n">' + DAYS[s.d].short + ', stop ' + s.n + ', ' + fmt(s.b.a0) + '</span><b>' + s.b.t + '</b><span class="pl">' + s.b.p + '</span></span></button>'; }).join('') + '</div></div>';
+    '<div class="carousel" id="carousel">' + mapStops().map(s => { const p = pin(s.b.pin), c = entryColor(s.d, s.b.plan); return '<button class="mcard" data-a="openb" data-v="' + s.b.id + '" data-mid="' + s.b.id + '" style="--dc:' + c + '">' + ph(photoKey(p.k), '', c) + '<span style="min-width:0"><span class="n">' + DAYS[s.d].short + (s.b.plan ? ' Plan ' + s.b.plan : '') + ', stop ' + s.n + ', ' + fmt(s.b.a0) + '</span><b>' + s.b.t + '</b><span class="pl">' + s.b.p + '</span></span></button>'; }).join('') + '</div></div>';
 }
 function initMap() {
   if (!window.L || !$('#map')) return;
@@ -1458,15 +1479,14 @@ function initMap() {
   baseLayer = mkBase(); satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' });
   (state.sat ? satLayer : baseLayer).addTo(map);
   mk = {}; routeLayers = [];
-  const days = state.mapDay === 'all' ? [0, 1, 2, 3, 4] : [+state.mapDay];
   const onRoute = new Set();
-  days.forEach(d => {
-    const col = dayColor(d), g = L.layerGroup().addTo(map);
-    const pts = routePins(d);
+  mapEntries().forEach(([d, pl]) => {
+    const col = entryColor(d, pl), g = L.layerGroup().addTo(map);
+    const pts = withPlan(pl, () => routePins(d));
     const straight = L.polyline(pts, { color: col, weight: 3, opacity: .6, dashArray: '6 8' }).addTo(g);
-    getRoute(d).then(geo => { if (!geo || !map) return; g.removeLayer(straight); const casing = L.polyline(geo, { color: '#fff', weight: 7, opacity: .85 }); const line = L.polyline(geo, { color: col, weight: 4.5, opacity: .95 }); casing.addTo(g); line.addTo(g); casing.bringToBack(); stopMarkers.forEach(m => m.bringToFront && m.bringToFront()); });
+    withPlan(pl, () => getRoute(d)).then(geo => { if (!geo || !map) return; g.removeLayer(straight); const casing = L.polyline(geo, { color: '#fff', weight: 7, opacity: .85 }); const line = L.polyline(geo, { color: col, weight: 4.5, opacity: .95 }); casing.addTo(g); line.addTo(g); casing.bringToBack(); stopMarkers.forEach(m => m.bringToFront && m.bringToFront()); });
     const stopMarkers = [];
-    stopsForDay(d).forEach(s => {
+    withPlan(pl, () => stopsForDay(d)).forEach(s => {
       const p = pin(s.b.pin); onRoute.add(p.k);
       const m = L.marker([p.la, p.ln], { icon: L.divIcon({ className: '', html: '<div class="mk" data-mk="' + s.b.id + '" style="--dc:' + col + '">' + s.n + '</div>', iconSize: [28, 28], iconAnchor: [14, 14] }), zIndexOffset: 500 });
       m.on('click', () => { highlight(s.b.id); scrollToCard(s.b.id); }); m.addTo(g); mk[s.b.id] = m; stopMarkers.push(m);
@@ -1491,8 +1511,7 @@ function initMap() {
 function fitMap() {
   if (!map) return;
   const b = L.latLngBounds([]);
-  const days = state.mapDay === 'all' ? [0, 1, 2, 3, 4] : [+state.mapDay];
-  days.forEach(d => routePins(d).forEach(p => b.extend(p)));
+  mapEntries().forEach(([d, pl]) => withPlan(pl, () => routePins(d)).forEach(p => b.extend(p)));
   if (b.isValid()) map.fitBounds(b, { paddingTopLeft: [20, 110], paddingBottomRight: [60, 110], maxZoom: 14 });
 }
 function highlight(id, pan) {
@@ -1511,7 +1530,7 @@ function setupCarousel() {
 }
 function focusPinOnMap(k) {
   const p = pin(k); if (!p || !map) return;
-  const b = activeBlocks().find(x => x.pin === k && mk[x.id]);
+  const b = BLOCKS.find(x => x.pin === k && mk[x.id]);
   if (b) { map.setView(mk[b.id].getLatLng(), 15); highlight(b.id); scrollToCard(b.id); return; }
   map.setView([p.la, p.ln], 15);
   L.popup().setLatLng([p.la, p.ln]).setContent('<b>' + esc(p.n) + '</b><br>' + esc(p.b) + '<br><a target="_blank" rel="noopener" href="' + navUrl(p) + '">Navigate</a>').openOn(map);
@@ -1536,7 +1555,7 @@ const ACTIONS = {
   openb: v => openBlock(v),
   openpin: v => openPin(v),
   close: () => closeSheet(),
-  plan: v => { state.plan = v; store.set('plan', v); if (state.tab === 'map') render(true); else render(true); toast(v === 'A' ? 'Monday: Plan A, the south' : 'Monday: Plan B, Güigüí'); },
+  plan: v => { state.plan = v; store.set('plan', v); if (/^3/.test(state.mapDay)) state.mapDay = '3' + v; render(true); toast(v === 'A' ? 'Monday: Plan A, the south' : 'Monday: Plan B, Güigüí'); },
   done: v => { state.done[v] = !state.done[v]; store.set('done', state.done); openBlock(v); if (state.tab !== 'map') render(true); },
   check: v => { state.checks[v] = !state.checks[v]; store.set('checks', state.checks); render(true); },
   eat: v => { state.eat = v; render(); },
@@ -1549,7 +1568,7 @@ const ACTIONS = {
     navigator.geolocation.getCurrentPosition(p => { const ll = [p.coords.latitude, p.coords.longitude]; if (!map) return; if (userMk) userMk.setLatLng(ll); else userMk = L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#2a6fdb', fillOpacity: 1 }).addTo(map); map.setView(ll, 14); }, () => toast('Allow location access to see where you are'), { enableHighAccuracy: true, timeout: 10000 });
   },
   showpin: v => { closeSheet(); state.tab = 'map'; state.mapDay = 'all'; const p = pin(v); if (p && CATCOL[p.c]) state.layers[p.c] = true; state.focus = v; render(); },
-  dayonmap: v => { state.tab = 'map'; state.mapDay = String(v); render(); },
+  dayonmap: v => { state.tab = 'map'; state.mapDay = v === '3' ? '3' + state.plan : String(v); render(); },
   theme: () => { state.theme = state.theme === 'auto' ? 'light' : state.theme === 'light' ? 'dark' : 'auto'; store.set('theme', state.theme); applyTheme(); toast(themeLabel()); render(true); },
   settheme: v => { state.theme = v; store.set('theme', v); applyTheme(); render(true); },
   quiz: v => { const [i, j] = v.split(':').map(Number); state.quiz[i] = j; store.set('quiz', state.quiz); render(true); },

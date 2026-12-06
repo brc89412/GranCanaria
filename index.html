@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#EDF1EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1D1A" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gran Canaria">
+<title>Gran Canaria, 11 to 15 December 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  color-scheme: light;
+  /* Palette: Atlantic mist, basalt ink, Canarian pine, Teror ochre, sea, lava, almond blossom */
+  --bg:#EDF1EE; --bg2:#E2E9E5; --surface:#F8FAF8; --ink:#1B2420; --muted:#55645E; --line:#C7D2CC;
+  --pine:#1D5C47; --pine-ink:#FFFFFF; --sun:#C98F00; --sun-soft:#F6DE95; --sea:#1C6787; --lava:#B03F27; --almond:#B9506D; --almond-soft:#F5D3DC;
+  --day:#F3D27A; --night:#2E3F4A;
+  --display:'Bricolage Grotesque','Avenir Next',system-ui,sans-serif;
+  --sans:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --tap:44px;
+  accent-color: var(--pine);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#0F1D1A; --bg2:#13241F; --surface:#172A25; --ink:#E5EDE9; --muted:#9FB2AA; --line:#2B443D;
+    --pine:#6CC4A0; --pine-ink:#0C1F19; --sun:#F2C230; --sun-soft:#4A3D12; --sea:#6DB7D6; --lava:#F08B6E; --almond:#F1A9BD; --almond-soft:#4A2531;
+    --day:#8C7224; --night:#0B1513;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{font-family:var(--sans);font-size:15.5px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--sea)}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#app{max-width:520px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.screen{padding:0 max(18px,env(safe-area-inset-left)) 40px max(18px,env(safe-area-inset-right))}
+.top{padding-top:calc(14px + env(safe-area-inset-top))}
+
+/* bottom tabs */
+nav{display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px 2px max(6px,env(safe-area-inset-bottom))}
+nav button{flex:1;min-height:var(--tap);background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;letter-spacing:.01em}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--pine)}
+nav button[aria-current=page] svg{stroke-width:2.2}
+
+/* type */
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.01em}
+h1{font-weight:800;font-size:44px;line-height:.95;font-variation-settings:"opsz" 96}
+h2{font-weight:700;font-size:23px;line-height:1.15;margin:28px 0 10px}
+h3{font-weight:700;font-size:17.5px;line-height:1.25}
+p{margin:0 0 10px}
+.sub{color:var(--muted);font-size:14px}
+.tnum{font-variant-numeric:tabular-nums}
+.small{font-size:13px}
+
+/* hero with contour rings */
+.hero{position:relative;margin:0 calc(-1*max(18px,env(safe-area-inset-left))) 0;padding:calc(22px + env(safe-area-inset-top)) 20px 20px;overflow:hidden;background:var(--bg2);border-bottom:1px solid var(--line)}
+.hero svg.contours{position:absolute;right:-90px;top:-70px;width:330px;height:330px;opacity:.55;pointer-events:none}
+.hero svg.contours path{fill:none;stroke:var(--pine);stroke-width:1.1}
+.hero .kicker{font-weight:600;color:var(--pine);font-size:14px;margin-bottom:6px;position:relative}
+.hero h1{position:relative}
+.hero .line{position:relative;margin-top:10px;max-width:28ch;font-size:15px;color:var(--muted)}
+
+/* daylight strip: the one signature element */
+.strip{position:relative;margin:16px 0 6px;height:70px}
+.strip .bar{position:absolute;left:0;right:0;top:24px;height:22px;border-radius:11px;background:var(--night);overflow:hidden}
+.strip .daylight{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--day),var(--sun) 50%,var(--day))}
+.strip .tick{position:absolute;top:28px;width:2px;height:14px;background:var(--surface);opacity:.75;border-radius:1px}
+.strip .now{position:absolute;top:16px;width:3px;height:38px;background:var(--lava);border-radius:2px}
+.strip .now::after{content:"";position:absolute;left:-4px;top:-6px;width:11px;height:11px;border-radius:50%;background:var(--lava)}
+.strip .lab{position:absolute;z-index:2;top:52px;font-size:11.5px;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+.strip .lab.top{top:0}
+
+/* blocks: current / next */
+.focus{border-left:4px solid var(--pine);padding:4px 0 4px 14px;margin:14px 0}
+.focus.next{border-left-color:var(--line)}
+.focus .when{font-size:13px;color:var(--muted);font-weight:600}
+.focus h3{margin:2px 0 4px;font-size:20px}
+.prog{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--pine)}
+
+.count{display:flex;gap:22px;margin:6px 0 4px}
+.count b{display:block;font-family:var(--display);font-size:40px;font-weight:800;line-height:1}
+.count span{font-size:12.5px;color:var(--muted)}
+
+/* segmented and chips */
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 10px;margin:0 calc(-1*max(18px,env(safe-area-inset-left)));padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));border-bottom:1px solid var(--line)}
+.seg{display:flex;gap:4px;background:var(--bg2);padding:4px;border-radius:12px}
+.seg button{flex:1;min-height:38px;border:0;background:none;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:none;font-size:13.5px;font-weight:600;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:var(--pine-ink)}
+
+/* plan switch for Monday */
+.planswitch{margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:var(--sun-soft)}
+.planswitch p{margin:0 0 8px;font-size:14px}
+.planswitch .seg{background:var(--surface)}
+.planswitch .seg button[aria-pressed=true]{background:var(--pine);color:var(--pine-ink)}
+
+.dayhead{margin-top:18px}
+.dayhead .meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13px;color:var(--muted)}
+.dayhead .meta b{color:var(--ink)}
+
+/* timeline */
+.tl{position:relative;margin-top:16px}
+.blk{display:grid;grid-template-columns:52px 1fr;gap:0 12px;position:relative}
+.blk .t{font-weight:700;font-size:14px;padding-top:12px;text-align:right}
+.blk .t small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.blk .body{border-left:2px solid var(--line);padding:10px 0 14px 16px;position:relative}
+.blk .body::before{content:"";position:absolute;left:-7px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--pine)}
+.blk.k-eat .body::before{border-color:var(--sun)}
+.blk.k-night .body::before{border-color:var(--almond)}
+.blk.k-move .body::before{border-color:var(--muted);width:8px;height:8px;left:-5px;top:18px}
+.blk.k-hike .body::before{background:var(--pine)}
+.blk.done .body{opacity:.5}
+.blk.live .body::before{background:var(--lava);border-color:var(--lava)}
+.head{display:block;width:100%;text-align:left;background:none;border:0;padding:0}
+.head .ttl{font-family:var(--display);font-weight:700;font-size:17.5px;line-height:1.25;display:block}
+.head .pl{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.head .teaser{display:block;margin-top:6px;font-size:14.5px}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+.open .more{grid-template-rows:1fr}
+.more>div{overflow:hidden}
+.open .teaser{display:none}
+.desc{margin-top:6px;font-size:14.5px}
+.facts{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg2);font-size:13.5px}
+.facts b{font-family:var(--display);font-weight:700}
+.facts ul{margin:4px 0 0;padding-left:18px}
+.facts li{margin:3px 0}
+dl.info{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 0;font-size:13.5px}
+dl.info dt{color:var(--muted);font-weight:600}
+dl.info dd{margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg2);color:var(--muted)}
+.tag.gem{background:var(--almond-soft);color:var(--almond)}
+.tag.book{background:var(--sun-soft);color:var(--ink)}
+.tag.warn{background:none;border:1px solid var(--lava);color:var(--lava)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:600;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--pine);border-color:var(--pine);color:var(--pine-ink)}
+.opts{margin:10px 0 0;padding:0;list-style:none}
+.opts li{padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+.opts li b{font-weight:700}
+
+/* extras accordion */
+details.acc{border-top:1px solid var(--line);padding:2px 0}
+details.acc:last-of-type{border-bottom:1px solid var(--line)}
+details.acc summary{list-style:none;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--display);font-weight:700;font-size:16.5px;cursor:pointer}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:"+";font-family:var(--sans);font-weight:500;font-size:22px;color:var(--muted)}
+details.acc[open] summary::after{content:"–"}
+details.acc .in{padding:0 0 14px;font-size:14.5px}
+.x{padding:10px 0;border-top:1px dashed var(--line)}
+.x:first-child{border-top:0}
+.x h4{margin:0;font-size:15px;font-weight:700}
+.x p{margin:3px 0 0;font-size:14px}
+.x .m{font-size:12.5px;color:var(--muted);margin-top:3px}
+
+/* lists for eat / night */
+.item{padding:14px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item h3 small{display:block;font-family:var(--sans);font-weight:500;font-size:13px;color:var(--muted);margin-top:2px}
+.wk{display:flex;gap:4px;margin-top:8px}
+.wk span{font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:6px;background:var(--pine);color:var(--pine-ink)}
+.wk span.no{background:none;border:1px solid var(--lava);color:var(--lava);text-decoration:line-through}
+.hrs{font-size:13px;color:var(--muted);margin-top:6px}
+.dish{padding:12px 0;border-top:1px solid var(--line)}
+.dish:first-of-type{border-top:0}
+.dish h3 small{font-family:var(--sans);font-weight:500;font-size:13px;color:var(--muted);margin-left:6px}
+.say{margin-top:6px;font-size:13.5px;color:var(--pine);font-weight:600}
+
+.ev{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:10px 0;border-top:1px dashed var(--line)}
+.ev:first-child{border-top:0}
+.ev .when{font-weight:700;font-size:14px}
+.ev .when small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.ev p{margin:2px 0 0;font-size:14px}
+.note{margin:14px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:14px}
+.note.warn{border-color:var(--lava)}
+.note b{font-weight:700}
+
+/* checklist */
+.check{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:10px 0;border-top:1px dashed var(--line);min-height:var(--tap)}
+.check:first-child{border-top:0}
+.check .bx{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--pine);margin-top:1px;display:grid;place-items:center}
+.check[aria-checked=true] .bx{background:var(--pine)}
+.check[aria-checked=true] .bx::after{content:"";width:6px;height:11px;border:solid var(--pine-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.check .tx{font-weight:600;font-size:14.5px;display:block}
+.check small{display:block;color:var(--muted);font-size:13px}
+.check[aria-checked=true] .tx{text-decoration:line-through;color:var(--muted)}
+
+/* day tiles */
+.days{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dtile{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;min-height:72px}
+.dtile b{display:block;font-family:var(--display);font-size:16px}
+.dtile span{font-size:13px;color:var(--muted)}
+.dtile.today{border-color:var(--pine);box-shadow:inset 3px 0 0 var(--pine)}
+
+/* map */
+#map{height:56vh;min-height:320px;border-radius:14px;margin-top:12px;border:1px solid var(--line);background:var(--bg2)}
+.pin{width:16px;height:16px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);background:var(--c)}
+.c-sight{--c:#1D5C47}.c-eat{--c:#C98F00}.c-night{--c:#B9506D}.c-hike{--c:#1C6787}.c-market{--c:#7A5A2B}.c-park{--c:#55645E}.c-base{--c:#B03F27}
+.leaflet-popup-content{font-family:var(--sans);font-size:13.5px;line-height:1.4}
+.leaflet-popup-content b{font-size:14.5px}
+.plist .row{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px dashed var(--line);padding:10px 0;min-height:var(--tap)}
+.plist .sw{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--c)}
+.plist small{display:block;color:var(--muted);font-size:12.5px}
+.offline{border:1px solid var(--line);border-radius:14px;padding:8px;margin-top:12px;background:var(--surface)}
+.offline svg{width:100%;height:auto}
+.offline text{font-size:9px;fill:var(--ink)}
+
+.row2{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+.row2:first-child{border-top:0}
+.row2 .k{font-weight:700}
+.msg{white-space:pre-wrap;font-size:13.5px;background:var(--bg2);padding:10px 12px;border-radius:10px;margin-top:8px}
+select,input[type=time]{min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 10px;font:inherit;font-size:14px}
+
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
+#toast.on{opacity:1}
+.empty{padding:24px 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="main"></main>
+  <nav id="nav" aria-label="Sections"></nav>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ================= TRIP DATA ================= */
+const TZ = 'Atlantic/Canary';
+const TRIP0 = Date.UTC(2026, 11, 11); // Fri 11 Dec 2026, day index 0
+const SUN = { rise: '07:55', set: '18:10' };
+const wiki = q => 'https://en.wikipedia.org/wiki/Special:Search?search=' + encodeURIComponent(q);
+
+const DAYS = [
+  { short: 'Fri 11', name: 'Friday', theme: 'Caves, colonial streets and patio music', line: 'Land at 11:45, lunch inside a ravine, then Vegueta by night with free Christmas concerts in five old courtyards.' },
+  { short: 'Sat 12', name: 'Saturday', theme: 'The wild north', line: 'Basalt churches, a painted cave, cheese markets, coffee grown in Europe and a fish lunch under the cliffs.' },
+  { short: 'Sun 13', name: 'Sunday', theme: 'Summits and Sunday markets', line: 'Sunrise on the island’s highest point, the Roque Nublo loop, almond sweets in Tejeda and the Teror market.' },
+  { short: 'Mon 14', name: 'Monday', theme: 'Your choice: south or Güigüí', line: 'Plan A: palm canyons and the Maspalomas dunes at sunset. Plan B: the hike to a beach with no road.' },
+  { short: 'Tue 15', name: 'Tuesday', theme: 'Market, crater and fly', line: 'Breakfast at the Vegueta market, the cathedral tower, a walk round the Bandama crater, then the 16:30 flight.' }
+];
+
+const CATS = { sight: 'Sights', hike: 'Nature and hikes', eat: 'Eat', market: 'Markets', night: 'Night', park: 'Parking', base: 'Airport' };
+
+/* key, name, category, lat, lng, place_id, blurb, hours */
+const PINS = [
+  { k: 'lpa', n: 'Gran Canaria Airport (LPA)', c: 'base', la: 27.9319, ln: -15.3866, b: 'Car hire desks in arrivals. 20 to 25 minutes to Las Palmas on the GC-1.', h: '' },
+  /* Las Palmas sights */
+  { k: 'santaana', n: 'Plaza and Catedral de Santa Ana', c: 'sight', la: 28.10066, ln: -15.41501, id: 'ChIJSc9YJoyVQAwRtp182Z2yz-w', b: 'Oldest cathedral in the Canaries. Lift and spiral stairs to the south tower viewpoint.', h: 'Roughly Mon–Fri 10:00–17:00, Sat mornings; Sun tower only, about 10:00–14:00' },
+  { k: 'colon', n: 'Casa de Colón', c: 'sight', la: 28.10158, ln: -15.41404, id: 'ChIJvdT2mI6VQAwR6y8B8S-vYCk', b: 'Governor’s house where Columbus is said to have stayed in 1492. Carved balconies and courtyards.', h: '10:00–18:00, closed Tuesday' },
+  { k: 'canario', n: 'Museo Canario', c: 'sight', la: 28.09968, ln: -15.41525, id: 'ChIJ1-x_NoyVQAwRWdvtW0QY5Zk', b: 'The pre-Hispanic islanders: mummies, pintaderas (clay stamps), a room of skulls.', h: 'Mon–Fri 10:00–20:00, Sat–Sun 10:00–14:00' },
+  { k: 'caam', n: 'CAAM, Centro Atlántico de Arte Moderno', c: 'sight', la: 28.10091, ln: -15.41345, id: 'ChIJkX5FHYyVQAwR27mUWEEcFSU', b: 'Modern art inside an 18th-century shell on Calle Los Balcones. Usually free.', h: 'Tue–Sat 10:00–21:00, Sun 10:00–14:00, closed Mon' },
+  { k: 'galdos', n: 'Casa Museo Pérez Galdós', c: 'sight', la: 28.10404, ln: -15.41601, id: 'ChIJD8IjrI-VQAwR2FpYSRp8mnI', b: 'Birthplace of Spain’s great 19th-century novelist. Free guided visits.', h: 'Check on the day' },
+  { k: 'triana', n: 'Calle Mayor de Triana', c: 'sight', la: 28.1058, ln: -15.4168, b: 'Pedestrian high street of modernist and art nouveau façades. Christmas light show at 19:30 (and 20:30 Thu–Sun).', h: '' },
+  { k: 'santelmo', n: 'Parque San Telmo', c: 'sight', la: 28.1086, ln: -15.4182, b: 'Modernist tiled kiosk café and the little Ermita de San Telmo. City nativity scene opens 11 December.', h: '' },
+  { k: 'catalina', n: 'Parque Santa Catalina, Ciudad de la Navidad', c: 'sight', la: 28.1405, ln: -15.4307, b: 'Christmas market with free concerts behind the park. Port-side heart of the city.', h: 'Market Mon–Thu 16:00–21:00, Fri–Sun 11:00–21:00' },
+  { k: 'canteras', n: 'Playa de Las Canteras (La Puntilla end)', c: 'sight', la: 28.1487, ln: -15.4312, b: '3 km city beach sheltered by a natural reef. Promenade walk to the Auditorio for sunset.', h: '' },
+  { k: 'confital', n: 'El Confital', c: 'hike', la: 28.1555, ln: -15.4395, b: 'Wild bay of rock pools and surf at the tip of La Isleta, 10 minutes from the city.', h: '' },
+  { k: 'pueblo', n: 'Pueblo Canario and Museo Néstor', c: 'sight', la: 28.1213, ln: -15.4285, b: 'Néstor de la Torre’s 1930s idea of a Canarian village, with his symbolist paintings.', h: 'Museum usually Tue–Sun' },
+  /* Las Palmas food and night */
+  { k: 'mvegueta', n: 'Mercado de Vegueta', c: 'market', la: 28.10255, ln: -15.41346, id: 'ChIJo0bEuI6VQAwRwFkBOa2J0_I', b: 'Working market since 1863. Tropical fruit, cheese, fish and a few coffee counters.', h: 'Mon–Thu 07:00–14:00, Fri–Sat 07:00–14:30, closed Sun' },
+  { k: 'mpuerto', n: 'Mercado del Puerto', c: 'market', la: 28.14753, ln: -15.42894, id: 'ChIJB459dkeVQAwRV4ZGeQCjng4', b: 'Iron market hall turned evening tapas and wine spot.', h: 'Tue–Sat 07:00–00:00, Mon to 17:00, Sun 12:00–17:00' },
+  { k: 'monje', n: 'El Monje de Santa Ana', c: 'eat', la: 28.10034, ln: -15.41521, id: 'ChIJ5yR_LoyVQAwR8YDvPmTrVV8', b: 'Gastrobar on the cathedral square. Local wines, ensaladilla de batata, bacalao.', h: 'Daily; to 01:00 Fri–Sat, to 22:00 Sun' },
+  { k: 'viruje', n: 'Restaurante Viruje', c: 'eat', la: 28.10224, ln: -15.41379, id: 'ChIJx4IUfQCVQAwRXDNqDOgBOGg', b: 'Small Vegueta kitchen on Calle Mendizábal; croquetas and shrimp omelette.', h: 'Lunch daily; dinner Thu–Sat (and some Mondays)' },
+  { k: 'flow', n: 'Flow Vegueta', c: 'eat', la: 28.10188, ln: -15.41322, id: 'ChIJiXtizCeVQAwRtIkGBSwdSZA', b: 'Terrace, tapas and very good cocktails on Calle Mendizábal.', h: 'Fri–Sat 11:30–01:00; Mon–Tue split hours; Sun to 17:30' },
+  { k: 'travesia', n: 'La Travesía de Triana', c: 'eat', la: 28.10619, ln: -15.41732, id: 'ChIJRXuc9Y-VQAwRGWUSERpIv5g', b: 'Lively taberna that locals book out. Pulpo, Iberian ham, local cheeses.', h: 'Mon–Sat 13:00–00:00, closed Sun' },
+  { k: 'allende', n: 'Allende Triana', c: 'eat', la: 28.10715, ln: -15.41789, id: 'ChIJsXAlToWVQAwRLXs1xNX-B-w', b: 'Modern Canarian plates; tuna tataki and tartare.', h: 'Daily lunch and dinner' },
+  { k: 'rincon', n: 'Rincón de Triana (Guanarteme)', c: 'eat', la: 28.13881, ln: -15.43624, id: 'ChIJPaHK1xSVQAwRQThfyB07Cgs', b: 'Two blocks from Las Canteras; slow-cooked suckling pig, Iberian cuts. Open every day.', h: 'Daily 13:00–00:00' },
+  { k: 'camilo', n: 'Amigo Camilo', c: 'eat', la: 28.14958, ln: -15.43249, id: 'ChIJZSi7LziVQAwRpypA8j1x2xg', b: 'Seafront fish house in La Isleta. They show you the catch, then grill it. Book.', h: 'Wed–Sat 12:30–16:00 and 20:00–23:00, Sun lunch only, closed Mon–Tue' },
+  { k: 'puntomarino', n: 'Punto Marino XL', c: 'eat', la: 28.14875, ln: -15.43031, id: 'ChIJb8I4DqCVQAwRwuXKO_b91Uo', b: 'Neighbourhood fish bar full of locals. Papas Punto Marino and sardines.', h: 'Tue–Sun, mostly to 23:00, closed Mon' },
+  { k: 'marinera', n: 'La Marinera', c: 'eat', la: 28.14826, ln: -15.43285, id: 'ChIJhzzBaziVQAwRMHfm9LbG23g', b: 'Old-school fish restaurant on the rocks at the end of Las Canteras. Open daily.', h: 'Daily 12:30–00:00' },
+  { k: 'madrilena', n: 'La Madrileña churrería', c: 'eat', la: 28.1404, ln: -15.43191, id: 'ChIJl59Kyz2VQAwRuWT-f8tAiC4', b: 'Old-fashioned bar for late churros con chocolate.', h: 'Tue–Fri 07:00–23:30, Sat–Sun to 00:30, closed Mon' },
+  { k: 'peregrina', n: 'Rocktop La Peregrina', c: 'night', la: 28.10283, ln: -15.41547, id: 'ChIJdZtbyRSVQAwRTcBO-V48m2o', b: 'Hotel roof terrace facing the cathedral towers. Lift from the hotel lobby.', h: 'Daily from 15:30, to 01:00 Fri–Sat' },
+  { k: 'belvedere', n: 'Terraza Belvedere', c: 'night', la: 28.1002, ln: -15.41567, id: 'ChIJKSDiv0OVQAwRpm8625ynE3Y', b: 'Rooftop on Plaza Santa Ana, the best seat for sunset over the cathedral.', h: 'Daily 15:00–23:00' },
+  { k: 'malteses', n: 'La Terraza de Malteses', c: 'night', la: 28.10349, ln: -15.41655, b: 'Small Triana rooftop for a gin and tonic.', h: 'Tue–Sat from 16:00, to 00:00 Thu–Sat' },
+  { k: 'inquieta', n: 'Plaza de las Ranas (La Inquieta)', c: 'night', la: 28.10265, ln: -15.41538, id: 'ChIJX6iBWXGVQAwRucIk1o13KMY', b: 'The frog-fountain square where Triana meets Vegueta. Outdoor tables until late.', h: 'Daily to 02:00' },
+  { k: 'panthere', n: 'La Panthère Noire', c: 'night', la: 28.10323, ln: -15.41406, id: 'ChIJsZTNlt-VQAwR6ZA-YLnlrlg', b: 'Stylish cocktail bar off Plaza de las Ranas, open every night.', h: 'Daily 10:00–02:00' },
+  { k: 'bolero', n: 'El Rincón del Bolero', c: 'night', la: 28.13454, ln: -15.42949, id: 'ChIJwWBZpyCVQAwRb0Ta3pPnRPA', b: 'Intimate bar with live boleros, piano and voice. A real local gem.', h: 'Thu–Sat 21:00–02:00' },
+  { k: 'imaginario', n: 'Imaginario Drinks & Music', c: 'night', la: 28.13766, ln: -15.4319, id: 'ChIJexFSbhWVQAwRfv8uhA430zk', b: 'Cosy live rock and blues bar; craft beer and serious cocktails.', h: 'Wed 20:00–00:00, Fri–Sat 20:30–02:00' },
+  { k: 'lambada', n: 'Lambada Records Bar', c: 'night', la: 28.13708, ln: -15.43415, id: 'ChIJC5aqmTeVQAwRlZlTml4Zu1o', b: 'Vinyl shop and bar. Try the chilli vermouth.', h: 'Fri–Sat to 00:30, Mon–Thu to 23:00, Sun to 21:00' },
+  { k: 'motown', n: 'Motown Bar', c: 'night', la: 28.13898, ln: -15.43559, id: 'ChIJO_ppBD6VQAwROfGVcmscb9c', b: 'Stage, piano and jam nights near Las Canteras; karaoke on Sundays.', h: 'Wed–Sun from 20:00, to 02:00 Fri–Sat' },
+  { k: 'alis', n: 'Alis Rooftop (Hotel Santa Catalina)', c: 'night', la: 28.1212, ln: -15.4283, id: 'ChIJ2UnSDFmVQAwRtxVmdK7Mvag', b: 'Rooftop of the 1890 grand hotel over Parque Doramas.', h: 'Wed–Sun 17:30–01:00' },
+  { k: 'aloe', n: 'Aloe rooftop, Las Canteras', c: 'night', la: 28.14773, ln: -15.42994, id: 'ChIJs4RLdk-VQAwRASmB8Jz6ysg', b: 'Hotel rooftop with the whole beach below. Sunset drinks.', h: 'Wed–Sun, to 01:00 Fri–Sat' },
+  /* parking */
+  { k: 'pvegueta', n: 'Parking Mercado de Vegueta', c: 'park', la: 28.10272, ln: -15.41281, id: 'ChIJZQ2wyo6VQAwRNPNqwlxWf1A', b: 'Open-air, 24 h, card payment. Best for Vegueta and Triana; wait at the barrier if it shows full.', h: '24 h' },
+  { k: 'psanbernardo', n: 'Parking San Bernardo', c: 'park', la: 28.10497, ln: -15.41903, id: 'ChIJU3Z_4Y-VQAwRcUfv-YYA5c8', b: 'Underground, 24 h, Triana. Use the lane furthest from the entrance.', h: '24 h' },
+  { k: 'pdoreste', n: 'Vegueta Parking (Domingo Doreste)', c: 'park', la: 28.09829, ln: -15.41227, b: 'Covered, 24 h, south edge of Vegueta. Overnight about €19.', h: '24 h' },
+  { k: 'princon', n: 'Parking Intermodal El Rincón', c: 'park', la: 28.12845, ln: -15.45139, id: 'ChIJXzjdUhyVQAwRa6G3dbR6zHw', b: 'Cheap all-day outdoor lot (about €3 a day) at the Auditorio end of Las Canteras.', h: '24 h' },
+  { k: 'pmuelle', n: 'Parking Puerto Santa Catalina (El Muelle)', c: 'park', la: 28.14252, ln: -15.42741, b: 'Under El Muelle mall: first 2 to 3 hours free. Walk to Parque Santa Catalina and Mercado del Puerto.', h: '24 h' },
+  /* Friday south-east */
+  { k: 'vega', n: 'Restaurante Vega (Guayadeque)', c: 'eat', la: 27.93672, ln: -15.51198, id: 'ChIJAdJsTCWaQAwRBoke7dOUR_U', b: 'Dining room carved into the rock at the top of the ravine. Book a 13:00 table.', h: 'Wed–Thu 12:00–18:00, Fri–Sat 13:00–19:00 and 20:30–00:00, Sun 13:00–18:00' },
+  { k: 'barguaya', n: 'Bar Restaurante Guayadeque', c: 'eat', la: 27.93366, ln: -15.48281, id: 'ChIJz_q3KBGZQAwRzM0uH9bLbE0', b: 'Family cave bar in the troglodyte hamlet. Grilled chicken, homemade bread, no bookings.', h: 'Daily 11:00–19:00' },
+  { k: 'guachagui', n: 'T. G. El Guachinche (Agüimes)', c: 'eat', la: 27.90394, ln: -15.44905, id: 'ChIJGUOM4DeZQAwRKrmzua5sFjM', b: 'Grandmother-style Canarian stews: harapo de jaira, ropa vieja. Small, go early.', h: 'Thu–Sun lunch only' },
+  { k: 'aguimes', n: 'Agüimes old town', c: 'sight', la: 27.90709, ln: -15.44697, id: 'ChIJN0yHFzuZQAwRlvkbNYWWbBU', b: 'Ochre houses, bronze statues of daily life and the big San Sebastián church.', h: '' },
+  /* Saturday north */
+  { k: 'arucas', n: 'Iglesia de San Juan Bautista, Arucas', c: 'sight', la: 28.11869, ln: -15.52317, id: 'ChIJw7zzOW2TQAwR5k1fIo7T9Mg', b: 'Neo-Gothic “cathedral” carved by local masons from blue-grey basalt.', h: 'Sat 10:00–13:30; weekdays also 16:00–17:30; closed Sun' },
+  { k: 'arehucas', n: 'Destilerías Arehucas', c: 'sight', la: 28.11977, ln: -15.52959, id: 'ChIJk3nGQxGTQAwRr7OG-bQx2fM', b: 'Rum distillery since 1884. Tour with tasting about €10.', h: 'Mon–Thu 09:30–14:00, Fri 09:30–18:00, closed weekends' },
+  { k: 'valeron', n: 'Cenobio de Valerón', c: 'sight', la: 28.13871, ln: -15.60378, id: 'ChIJ25afC1ONQAwRkQQHEjPww1I', b: 'Hundreds of granary cells cut into a tuff cliff by the ancient Canarians. About €3.', h: 'Tue–Sun 10:00–17:00, closed Mon' },
+  { k: 'mguia', n: 'Mercado de Guía', c: 'market', la: 28.14494, ln: -15.63177, id: 'ChIJERDF7CzzQAwRyualil-YgwM', b: 'Weekend farmers’ market with its own car park. Queso de flor and roast pork leg.', h: 'Fri–Sun 08:00–15:00' },
+  { k: 'cuevapintada', n: 'Cueva Pintada, Gáldar', c: 'sight', la: 28.14414, ln: -15.65517, id: 'ChIJVc3-rTHzQAwRkEUh6Qky-lo', b: 'Painted cave and excavated aboriginal village under a modern roof. Guided entry only.', h: 'Tue–Sat 10:00–18:00, Sun 11:00–18:00, closed Mon' },
+  { k: 'dedo', n: 'El Dedo de Dios restaurant', c: 'eat', la: 28.10096, ln: -15.71018, id: 'ChIJDdQf8W6LQAwR8msd7UjdyEc', b: 'Fish lunch facing the Faneque cliffs and the Dedo de Dios rock.', h: 'Wed and Sun 12:30–18:00, Thu–Sat to 22:00, closed Mon–Tue' },
+  { k: 'laguete', n: 'Restaurante Puerto de Laguete', c: 'eat', la: 28.10098, ln: -15.71072, id: 'ChIJ7yhgWGuLQAwRLybcrgUoDTk', b: 'Plain, honest fish of the day and a cheap menú del día.', h: 'Fri–Tue 12:30–16:30, closed Wed–Thu' },
+  { k: 'berrazales', n: 'Bodega Los Berrazales (Agaete valley)', c: 'sight', la: 28.07534, ln: -15.66875, id: 'ChIJqT_hNm-LQAwR2m5I7BURWEE', b: 'Coffee and wine finca; tour with tasting of coffee, wine and cheese.', h: 'Daily 09:00–18:00' },
+  { k: 'nieves', n: 'Puerto de las Nieves', c: 'sight', la: 28.1015, ln: -15.7115, b: 'Fishing harbour of Agaete; Las Salinas rock pools and the best sunset seawall in the north.', h: '' },
+  /* Sunday centre */
+  { k: 'pico', n: 'Pico de las Nieves', c: 'hike', la: 27.96203, ln: -15.57190, id: 'ChIJ4cwDFKCaQAwRxxrYEjfODu0', b: 'Highest point of the island at 1,949 m. Drive to the top. Roque Nublo and Teide in one frame.', h: 'Open 24 h' },
+  { k: 'culata', n: 'La Culata (Roque Nublo trailhead, no booking)', c: 'hike', la: 27.9805, ln: -15.6070, b: 'Village at the foot of Roque Nublo. Start of the quieter loop that needs no reservation.', h: '' },
+  { k: 'nublo', n: 'Roque Nublo', c: 'hike', la: 27.97083, ln: -15.61204, b: '80 m basalt monolith at 1,813 m, sacred to the ancient Canarians.', h: 'Booking needed via La Goleta 09:00–17:00' },
+  { k: 'cruzllanos', n: 'Cruz de los Llanos car park', c: 'park', la: 27.9575, ln: -15.5955, b: 'Nearest legal parking for the La Goleta route. Shuttle line 18 runs to La Goleta.', h: '24 h' },
+  { k: 'tejeda', n: 'Tejeda and Dulcería Nublo', c: 'eat', la: 27.99442, ln: -15.61487, id: 'ChIJrYIJWMiPQAwR2USfcxQjuYY', b: 'Almond pastries, bienmesabe and turrón ice cream with the caldera below.', h: 'Sat–Sun 09:00–19:30, weekdays 08:00–20:00' },
+  { k: 'cruztejeda', n: 'Cruz de Tejeda', c: 'sight', la: 28.00699, ln: -15.59955, b: 'Stone cross at the island’s crossroads. Avoid the overpriced stalls.', h: '' },
+  { k: 'msanmateo', n: 'Mercado de Vega de San Mateo', c: 'market', la: 28.0105, ln: -15.5330, b: 'The big farmers’ market of the hills: cheese, potatoes, honey, cakes.', h: 'Fri–Sun 09:00–14:00' },
+  { k: 'teror', n: 'Teror: Basílica del Pino and Sunday market', c: 'market', la: 28.05934, ln: -15.54786, id: 'ChIJ8xS51NSTQAwRo1VRsFIrAzE', b: 'Most beautiful balconies on the island; spreadable chorizo de Teror at the Sunday stalls.', h: 'Sunday market about 09:00–15:00' },
+  { k: 'encuentro', n: 'El Encuentro de Teror', c: 'eat', la: 28.05941, ln: -15.54725, id: 'ChIJ6fqdLdWTQAwR4CDGZ5_JA6Q', b: 'On the basilica square: potaje, gofio, black potatoes with cheese sauce.', h: 'Wed–Sun 10:00–17:00' },
+  /* Monday Plan A */
+  { k: 'temisas', n: 'Temisas', c: 'sight', la: 27.9110, ln: -15.5000, b: 'Stone village among olive terraces, one of the best preserved in the south-east.', h: '' },
+  { k: 'ansite', n: 'Fortaleza de Ansite', c: 'sight', la: 27.88273, ln: -15.52908, id: 'ChIJsUFSD4ybQAwRc-0lbk4kkJQ', b: 'Rock fortress of the last aboriginal resistance (1483), with a cave you can walk through.', h: 'Centre Tue–Sun 10:00–17:00, closed Mon' },
+  { k: 'tunte', n: 'Santiago de Tunte (San Bartolomé)', c: 'eat', la: 27.92483, ln: -15.57329, id: 'ChIJk21nsd2aQAwR5-Fw3yOxs4Q', b: 'Garden restaurant in the old town; ropa vieja and hot drinks for hikers.', h: 'Daily 12:00–21:00' },
+  { k: 'fataga', n: 'Fataga', c: 'sight', la: 27.88717, ln: -15.56377, b: 'White village on a ridge in the valley of a thousand palms.', h: '' },
+  { k: 'arteara', n: 'Arteara palm grove and necropolis', c: 'hike', la: 27.84563, ln: -15.56929, b: 'Largest aboriginal cemetery in the Canaries (about 800 tombs) in a palm oasis.', h: 'Visitor centre hours vary; footpath alongside' },
+  { k: 'yeguas', n: 'Degollada de las Yeguas viewpoint', c: 'sight', la: 27.81931, ln: -15.57928, b: 'Lookout over the Fataga canyon towards the dunes. A dark-sky viewpoint at night.', h: 'Open 24 h' },
+  { k: 'dunas', n: 'Dunas de Maspalomas', c: 'hike', la: 27.74057, ln: -15.57510, b: 'Nature reserve of moving dunes between Playa del Inglés and the lighthouse.', h: 'Open; stay on marked paths' },
+  { k: 'faro', n: 'Faro de Maspalomas and La Charca', c: 'sight', la: 27.7356, ln: -15.5990, b: '1890 lighthouse and the lagoon at the west end of the dunes.', h: '' },
+  /* Monday Plan B */
+  { k: 'tasartico', n: 'Tasartico (Güigüí trailhead)', c: 'hike', la: 27.9330, ln: -15.7870, b: 'End of the road. Park by the houses; the path climbs west over the ridge.', h: '' },
+  { k: 'guigui', n: 'Playa de Güigüí', c: 'hike', la: 27.9486, ln: -15.82793, b: 'Black-sand beach between 500 m cliffs, reachable only on foot or by boat.', h: '' },
+  { k: 'balcon', n: 'Mirador del Balcón', c: 'sight', la: 28.01939, ln: -15.78513, b: 'Platform hanging over the Andén Verde sea cliffs. West-facing: a sunset spot.', h: 'Open' },
+  { k: 'motorgrande', n: 'Guachinche Motor Grande', c: 'eat', la: 27.79929, ln: -15.69646, id: 'ChIJPUGmSFSBQAwRVqNdtV4vyHk', b: 'Rustic guachinche famous for goat stew. Lunch only.', h: 'Thu–Tue 12:00–17:30, closed Wed' },
+  /* Tuesday */
+  { k: 'bandama', n: 'Pico and Caldera de Bandama', c: 'hike', la: 28.03753, ln: -15.45786, id: 'ChIJ0Ven6vaWQAwRDPih6Qr54Ks', b: '1 km-wide crater with vines and a farmhouse at the bottom. Rim walk with city views.', h: 'Viewpoint 09:00–22:00' },
+  { k: 'hoyos', n: 'Bodega Hoyos de Bandama', c: 'eat', la: 28.03567, ln: -15.46011, id: 'ChIJaSQA1_CWQAwR2nH5DgbxEtw', b: 'Family winery on the crater edge; glasses of local wine at small prices.', h: 'Check on the day' },
+  { k: 'vinacantera', n: 'Guachinche Viña Cantera (Valsequillo)', c: 'eat', la: 27.99877, ln: -15.49169, id: 'ChIJEyLY1T6XQAwRZFkjguYhG58', b: 'Country guachinche in the vines: potaje de berros, pork chops, homemade desserts.', h: 'Tue–Sun 12:00–17:00' }
+];
+const pin = k => PINS.find(p => p.k === k);
+
+/* Blocks. d=day index, s/e = HH:MM (can pass 24:00), kind: see|eat|move|hike|night, plan: 'A'|'B' only on Monday */
+const BLOCKS = [
+/* ---------- FRIDAY ---------- */
+{ id: 'f1', d: 0, s: '07:20', e: '11:45', kind: 'move', t: 'Fly Luton to Gran Canaria', p: 'Jet2 LS3861, LTN 07:20 to LPA 11:45', pin: 'lpa',
+  n: 'The Canaries keep UK time in winter, so no clock change on landing. Have breakfast at Luton or on board: lunch will be around 13:00.',
+  info: { 'Leave home': 'Allow time to reach Luton for a 07:20 departure; check your Jet2 bag allowance' } },
+{ id: 'f2', d: 0, s: '11:45', e: '12:40', kind: 'move', t: 'Pick up the car', p: 'Arrivals hall, LPA', pin: 'lpa',
+  n: 'Cicar and AutoReisen are Canarian firms with desks in arrivals, full insurance with no excess included, and no hard sell. Take photos of the car before leaving.',
+  links: [['Cicar', 'https://www.cicar.com']], tags: ['Book ahead'] },
+{ id: 'f3', d: 0, s: '13:00', e: '14:45', kind: 'eat', t: 'Lunch inside the Guayadeque ravine', p: 'Barranco de Guayadeque, Agüimes', pin: 'vega', gem: true,
+  n: 'A green ravine 20 minutes from the airport where people still live in caves. Lunch in a dining room cut into the rock, then walk up to the cave houses and the tiny cave chapel of San Bartolomé.',
+  more: 'Restaurante Vega at the top is the best kitchen in the ravine: book a 13:00 table (Fri 13:00–19:00). If you skip booking, Bar Restaurante Guayadeque in the hamlet serves grilled chicken, homemade bread and papas from 11:00 to 19:00 with no reservations. Skip El Centro, reviews are poor.',
+  facts: ['The ravine was a major aboriginal burial site; mummies from here are in the Museo Canario.', 'Agüimes and Ingenio share the ravine, and the boundary runs down the riverbed.', 'Order papas arrugadas with both mojos, queso asado and goat (carne de cabra).'],
+  info: { Drive: '20 min from the airport (GC-1, exit Agüimes, then GC-103)', Parking: 'Small lots at each restaurant at the head of the road; roadside bays lower down', Cost: 'About €20–30 each' },
+  opts: [['Plan B lunch', 'T. G. El Guachinche in Agüimes town (Fri 12:30–16:30): stews like grandma made, very popular, go straight from the airport.']],
+  tags: ['Book ahead'] },
+{ id: 'f4', d: 0, s: '15:00', e: '15:45', kind: 'see', t: 'Agüimes old town', p: 'Plaza del Rosario', pin: 'aguimes',
+  n: 'A quiet, ochre-washed town with bronze street sculptures of camel drivers, water carriers and gossiping neighbours, and the huge neoclassical Parroquia de San Sebastián.',
+  facts: ['Agüimes was a separate lordship of the bishops of the Canaries until the 19th century.', 'Look for the sculptures in Calle Sol and Plaza del Rosario.'],
+  info: { Drive: '10 min from Guayadeque', Parking: 'Free car parks at the edge of the old town (Calle Doctor Joaquín Artiles)', Walk: '30–45 min, flat' } },
+{ id: 'f5', d: 0, s: '15:45', e: '16:40', kind: 'move', t: 'Drive to Las Palmas and check in', p: 'Your hotel in Vegueta or Triana', pin: 'pvegueta',
+  n: 'Park for the whole stay in a 24 h car park; street parking in the old town is blue zone and scarce. Parking Mercado de Vegueta (open-air) or San Bernardo (underground, Triana) are the two to use.',
+  info: { Drive: '30 min via the GC-1', Parking: 'Ask your hotel for a car-park deal, often €10–15 per 24 h' } },
+{ id: 'f6', d: 0, s: '16:45', e: '17:50', kind: 'see', t: 'Casa de Colón', p: 'Calle Colón 1, Vegueta', pin: 'colon',
+  n: 'Today is the one chance: it closes at 18:00 and is shut on Tuesday. A 15th-century governor’s house with carved wooden balconies, courtyards with parrots, maps, navigation instruments and the story of Columbus’s stop in 1492.',
+  facts: ['Columbus put in at Las Palmas in 1492 to repair the rudder of the Pinta and re-rig the Niña.', 'The Gothic doorway on Calle Colón is one of the oldest stone façades in the city.', 'Entry about €4. The basement holds pre-Columbian ceramics.'],
+  info: { Walk: '5 min from Plaza Santa Ana', Hours: '10:00–18:00, closed Tue', Cost: 'About €4' },
+  links: [['Wikipedia', wiki('Casa de Colón Las Palmas')]] },
+{ id: 'f7', d: 0, s: '17:50', e: '18:40', kind: 'see', t: 'Vegueta at golden hour, sunset on a rooftop', p: 'Plaza Santa Ana to Terraza Belvedere', pin: 'belvedere',
+  n: 'Walk Calle Los Balcones, Calle Castillo and Plaza del Pilar Nuevo, then go up to Terraza Belvedere on Plaza Santa Ana (or Rocktop La Peregrina in Triana) for sunset at about 18:10 behind the cathedral towers.',
+  facts: ['Vegueta was founded in 1478 as a military camp and is the oldest Castilian town in the Atlantic.', 'The bronze dogs in Plaza Santa Ana nod to the islands’ name: Pliny called them Canariae Insulae, the islands of dogs.'] },
+{ id: 'f8', d: 0, s: '19:00', e: '21:00', kind: 'night', t: 'Music in the heart of Vegueta', p: 'Five historic courtyards', pin: 'colon', gem: true,
+  n: 'The city’s free Christmas cycle opens five patios at once: Casa de Colón, Casas Consistoriales (town hall), Fundación Mapfre, Colegio de Abogados and the Patio de Los Naranjos. Each runs three 30-minute sets between 19:00 and 22:00, so hop between them.',
+  more: 'The official city programme lists it on Friday 11 December; one events site shows Saturday 12, so confirm on lpacultura.com in the morning. In between, catch the Christmas light show at 19:30 or 20:30 on Plaza Santa Ana.',
+  info: { Cost: 'Free, limited capacity per patio, arrive early for Casa de Colón' },
+  links: [['City culture agenda', 'https://lpacultura.com']], tags: ['Event'] },
+{ id: 'f9', d: 0, s: '21:00', e: '23:00', kind: 'eat', t: 'Dinner in Vegueta', p: 'Calle Mendizábal and Plaza Santa Ana', pin: 'monje',
+  n: 'Graze rather than sit for a three-course meal. El Monje de Santa Ana does local wines and tapas until 01:00 on Fridays. Viruje (dinner from 20:00) and Flow (terrace, cocktails) are both on Calle Mendizábal.',
+  facts: ['Ask for a vino de la tierra from the Monte Lentiscal or Gran Canaria DO.', 'Order queso de flor, almogrote (spicy cheese spread) and puntas de calamar.'] },
+{ id: 'f10', d: 0, s: '23:00', e: '25:30', kind: 'night', t: 'Late: rooftop, then boleros', p: 'La Peregrina, then El Rincón del Bolero', pin: 'bolero', gem: true,
+  n: 'Nightcap at Rocktop La Peregrina (to 01:00), or take a 10-minute taxi up León y Castillo to El Rincón del Bolero: a tiny bar where a singer and pianist play boleros until 02:00 on Thursday to Saturday.',
+  info: { Taxi: 'About €8–10 from Vegueta. Leave the car parked.' } },
+
+/* ---------- SATURDAY ---------- */
+{ id: 's1', d: 1, s: '08:40', e: '09:15', kind: 'see', t: 'Montaña de Arucas viewpoint', p: 'Arucas', pin: 'arucas',
+  n: 'Drive up the little volcano above Arucas for the whole north coast, the banana plantations and the town’s dark church spires below.',
+  info: { Drive: '25 min from Las Palmas (GC-2 then GC-20)', Parking: 'Free at the summit restaurant car park' } },
+{ id: 's2', d: 1, s: '09:20', e: '10:30', kind: 'see', t: 'Arucas town and its basalt “cathedral”', p: 'Iglesia de San Juan Bautista', pin: 'arucas',
+  n: 'The neo-Gothic church opens at 10:00 on Saturdays. Before that, walk Calle León y Castillo and the stone-arched lanes, and the Jardín de la Marquesa botanical garden if open.',
+  facts: ['Built from 1909 to 1977 by local stonemasons from the grey basalt quarried in town.', 'Arehucas rum, distilled here since 1884, is closed at weekends. If you want the tour, do it Tuesday morning instead.'],
+  info: { Hours: 'Church Sat 10:00–13:30 (closed Sun)', Parking: 'Paid lot by the church or free streets uphill', Cost: 'Church about €5' },
+  links: [['Wikipedia', wiki('Church of San Juan Bautista Arucas')]] },
+{ id: 's3', d: 1, s: '10:45', e: '11:10', kind: 'see', t: 'Firgas, the water town', p: 'Paseo de Gran Canaria', pin: 'arucas',
+  n: 'A short stop: a cascading stone water staircase with tiled coats of arms of every town on the island, and the Paseo de Canarias with each island in relief.',
+  facts: ['Firgas mineral water is bottled here and found on every Canarian table.'],
+  info: { Drive: '10 min from Arucas', Parking: 'Streets around Plaza de San Roque' } },
+{ id: 's4', d: 1, s: '11:30', e: '12:05', kind: 'see', t: 'Cenobio de Valerón', p: 'Cuesta de Silva, Guía', pin: 'valeron',
+  n: 'A volcanic cliff honeycombed with nearly 300 storage cells: the island’s ancient communal granary, defended and sealed by the aboriginal Canarians.',
+  facts: ['Once thought to be a convent of priestesses, hence the name “cenobio”.'],
+  info: { Drive: '20 min from Firgas', Walk: '15–30 min, about 100 steps', Hours: 'Tue–Sun 10:00–17:00', Cost: 'About €3', Parking: 'Very few roadside spaces; be patient' } },
+{ id: 's5', d: 1, s: '12:15', e: '12:50', kind: 'eat', t: 'Mercado de Guía: queso de flor', p: 'La Atalaya, Santa María de Guía', pin: 'mguia', gem: true,
+  n: 'Weekend farmers’ market with its own car park. Taste queso de flor, the island’s soft cheese curdled with thistle flowers, and grab a roast pork leg roll (pata asada) at the café.',
+  info: { Hours: 'Fri–Sun 08:00–15:00', Parking: 'Free market car park' } },
+{ id: 's6', d: 1, s: '13:00', e: '14:30', kind: 'see', t: 'Cueva Pintada, Gáldar', p: 'Calle Audiencia 2', pin: 'cuevapintada', book: true,
+  n: 'The finest piece of aboriginal art in the Canaries: a cave painted with red, white and black geometric panels, inside a whole excavated village of houses. Visits are guided in small groups; there is roughly one English-language tour a day, so book it online and fit the timings around it.',
+  facts: ['Discovered by farmers in the 1860s; reopened in 2006 after decades of conservation.', 'Gáldar was the capital of one of the two pre-conquest kingdoms, ruled by the Guanarteme.', 'Next door: the church of Santiago de los Caballeros and Gáldar’s dragon tree.'],
+  info: { Drive: '10 min from the market', Hours: 'Sat 10:00–18:00, closed Mon', Parking: 'Paid car parks in central Gáldar' },
+  links: [['Book tickets', 'https://www.cuevapintada.com'], ['Wikipedia', wiki('Cueva Pintada Gáldar')]], tags: ['Book ahead'] },
+{ id: 's7', d: 1, s: '14:45', e: '16:15', kind: 'eat', t: 'Fish lunch in Puerto de las Nieves', p: 'Agaete harbour', pin: 'dedo',
+  n: 'El Dedo de Dios looks straight at the Faneque cliffs: order the fish of the day grilled, papas, mojo and seafood soup. Puerto de Laguete (to 16:30) is the cheaper, plainer local choice with a set menu.',
+  facts: ['The Dedo de Dios (God’s Finger) rock lost its fingertip in Tropical Storm Delta in 2005.', 'Faneque, at about 1,000 m, is one of the tallest sea cliffs in Europe.'],
+  info: { Drive: '15 min from Gáldar', Parking: 'Big free lot by the ferry terminal' } },
+{ id: 's8', d: 1, s: '16:25', e: '17:30', kind: 'see', t: 'Coffee in Europe: the Agaete valley', p: 'Bodega Los Berrazales', pin: 'berrazales', gem: true,
+  n: 'Drive up the lush Agaete valley to a finca that grows coffee, mangoes and wine grapes. Short tour and tasting of coffee, wine and cheese; you only pay for what you taste.',
+  facts: ['Agaete grows the only commercial coffee in Europe, cultivated here for about two centuries.', 'The valley’s microclimate also gives oranges, papayas and avocados.'],
+  info: { Drive: '15 min up the GC-231', Hours: 'Daily 09:00–18:00', Parking: 'At the finca' } },
+{ id: 's9', d: 1, s: '17:40', e: '18:25', kind: 'see', t: 'Sunset on the Agaete seawall', p: 'Puerto de las Nieves', pin: 'nieves',
+  n: 'Back down for sunset at about 18:10, from the harbour wall or the Las Salinas natural pools, with Tenerife’s Teide often floating on the horizon.' },
+{ id: 's10', d: 1, s: '18:30', e: '19:20', kind: 'move', t: 'Drive back to Las Palmas', p: 'GC-2 coast motorway', pin: 'pmuelle',
+  n: 'About 45 minutes. Tonight is in the port area, so park under El Muelle (first hours free) or at your hotel.' },
+{ id: 's11', d: 1, s: '19:30', e: '20:45', kind: 'night', t: 'Santa Catalina Christmas market', p: 'Parque Santa Catalina', pin: 'catalina',
+  n: 'Stroll the Ciudad de la Navidad stalls (to 21:00) and hear the free concert behind the park: Los 600 at 21:00, DJs from 19:30.', tags: ['Event'] },
+{ id: 's12', d: 1, s: '21:00', e: '23:00', kind: 'eat', t: 'Seafood dinner in La Isleta', p: 'Amigo Camilo', pin: 'camilo', book: true,
+  n: 'The best fish house in town, on the rocks at the end of Las Canteras. They bring the fish to the table before cooking it. Book days ahead (dinner 20:00–23:00). If full: Punto Marino XL nearby, or La Marinera on the seafront.',
+  tags: ['Book ahead'] },
+{ id: 's13', d: 1, s: '23:00', e: '26:00', kind: 'night', t: 'Live music crawl, then churros', p: 'Imaginario, Lambada Records, Motown', pin: 'imaginario',
+  n: 'Three bars within a few blocks of each other near Las Canteras: Imaginario for live rock and blues (to 02:00), Lambada Records for vinyl and chilli vermouth (to 00:30), Motown for jam nights. Finish with churros at La Madrileña (to 00:30).',
+  info: { Note: 'Sunday is an early start; set a firm last round' } },
+
+/* ---------- SUNDAY ---------- */
+{ id: 'u1', d: 2, s: '06:40', e: '07:35', kind: 'move', t: 'Drive up in the dark', p: 'Las Palmas to Pico de las Nieves', pin: 'pico',
+  n: 'About 55 minutes on mountain roads via Santa Brígida and San Mateo. Bring every layer you packed: it can be 3–8°C at the top before sunrise.' },
+{ id: 'u2', d: 2, s: '07:35', e: '08:20', kind: 'hike', t: 'Sunrise on the roof of the island', p: 'Pico de las Nieves, 1,949 m', pin: 'pico',
+  n: 'Sunrise is about 07:55. You can drive to the viewpoint: Roque Nublo stands below you and Teide on Tenerife floats above a sea of clouds.',
+  facts: ['The stone pits near the summit were snow wells, filled in winter so ice could be sold in Las Palmas in summer.', 'The radar domes next door belong to the air force.'],
+  info: { Parking: 'Upper lot can jam; the lower lot is a 3-minute walk', Hours: 'Open 24 h' },
+  links: [['Wikipedia', wiki('Pico de las Nieves')]] },
+{ id: 'u3', d: 2, s: '08:45', e: '11:45', kind: 'hike', t: 'Roque Nublo loop from La Culata', p: 'Trail S-70 via La Culata', pin: 'culata', gem: true,
+  n: 'The La Goleta car park is closed to private cars and that trailhead needs a free booking between 09:00 and 17:00. The way locals do it: start in the village of La Culata, climb through pines to the rock and loop back down. No booking, far fewer people.',
+  facts: ['Roque Nublo is an 80 m volcanic monolith, worshipped by the aboriginal Canarians.', 'Its neighbour El Fraile (the Friar) looks like a hooded monk from the right angle.', 'Climbing the rock itself is banned: two tourists were fined in November 2026.'],
+  info: { Drive: '25–30 min from Pico de las Nieves', Hike: '6–7.5 km loop, about 480 m up, 2.5–3 h', Difficulty: 'Moderate, steady climb, loose stones near the top', Parking: 'Roadside in La Culata near the trail sign; do not block gates' },
+  opts: [['Shorter, with booking', 'Book a free 1-hour slot on reservasroquenublo.com, park at Cruz de los Llanos and take the line 18 shuttle (10 min) to La Goleta. From there it is 1.5 km and 30–40 min each way.']],
+  links: [['Book a slot (La Goleta)', 'https://reservasroquenublo.com'], ['Trail info', 'https://grancanariasenderos.com'], ['Wikipedia', wiki('Roque Nublo')]] },
+{ id: 'u4', d: 2, s: '12:00', e: '12:45', kind: 'eat', t: 'Almonds in Tejeda', p: 'Dulcería Nublo', pin: 'tejeda',
+  n: 'Coffee and almond pastries on a terrace above the Caldera de Tejeda. Try bienmesabe (almond, honey and egg cream), mazapán de Tejeda and turrón ice cream.',
+  facts: ['The writer Unamuno called this landscape a “petrified storm”.', 'Tejeda is in the club of the most beautiful villages in Spain.'],
+  info: { Drive: '15 min from La Culata', Parking: 'Free car park at the top of the village' } },
+{ id: 'u5', d: 2, s: '13:10', e: '13:50', kind: 'eat', t: 'Vega de San Mateo market (optional)', p: 'Mercado agrícola', pin: 'msanmateo',
+  n: 'The big hill market closes at 14:00. Skip it if the hike ran long; Teror has a market too.',
+  info: { Drive: '30 min from Tejeda via Cruz de Tejeda', Hours: 'Fri–Sun 09:00–14:00', Parking: 'Market car park' } },
+{ id: 'u6', d: 2, s: '14:15', e: '16:30', kind: 'eat', t: 'Teror: basilica, market and lunch', p: 'Plaza del Pino', pin: 'teror',
+  n: 'The prettiest town in the north, with carved wooden balconies on every street. Walk the Sunday stalls (to about 15:00) for chorizo de Teror (soft, paprika-red, eaten on bread), bread and sweets, then lunch at El Encuentro on the square.',
+  facts: ['The basilica keeps the Virgen del Pino, the island’s patron, said to have appeared in a pine tree in 1481.', 'Every September the whole island walks here on pilgrimage.'],
+  info: { Drive: '25 min from San Mateo', Parking: 'Municipal car park at the top of town; streets fill on Sundays' },
+  links: [['Wikipedia', wiki('Teror Gran Canaria')]] },
+{ id: 'u7', d: 2, s: '16:45', e: '19:00', kind: 'move', t: 'Back to Las Palmas and recharge', p: 'Hotel', pin: 'pvegueta',
+  n: '25 minutes down to the city. You will have been up since 06:00: siesta, then out again.' },
+{ id: 'u8', d: 2, s: '19:30', e: '20:45', kind: 'night', t: 'Light show and Triana stroll', p: 'Plaza Santa Ana and Calle Mayor de Triana', pin: 'triana',
+  n: 'Christmas light shows at 19:30 and 20:30. Walk Calle Mayor de Triana’s modernist façades to Parque San Telmo, whose city nativity opened this week.', tags: ['Event'] },
+{ id: 'u9', d: 2, s: '21:00', e: '22:45', kind: 'eat', t: 'Dinner by Las Canteras', p: 'Rincón de Triana, Guanarteme', pin: 'rincon',
+  n: 'Many places close on Sunday night; Rincón de Triana does not (to 00:00). Book. Alternatives: Allende Triana (Sun 20:00–23:30) or La Marinera on the seafront.' },
+{ id: 'u10', d: 2, s: '22:45', e: '24:30', kind: 'night', t: 'Night walk on Las Canteras', p: 'Paseo de Las Canteras', pin: 'canteras',
+  n: 'The promenade is busy with locals until late. Walk the waterline, then a drink at Motown (Sunday karaoke) or back in Triana at La Panthère Noire (to 02:00).' },
+
+/* ---------- MONDAY Plan A ---------- */
+{ id: 'mA1', d: 3, plan: 'A', s: '08:30', e: '09:30', kind: 'move', t: 'Drive south-east into the hills', p: 'GC-1, then up to Temisas', pin: 'temisas',
+  n: 'Out of the city before rush hour. Fuel up: petrol is cheaper here than in the UK.' },
+{ id: 'mA2', d: 3, plan: 'A', s: '09:30', e: '10:10', kind: 'see', t: 'Temisas', p: 'Olive-terrace village', pin: 'temisas', gem: true,
+  n: 'One of the best-preserved stone villages on the island, in a bowl of olive and almond terraces under the cliffs.',
+  info: { Walk: '20–30 min, a few steep lanes', Parking: 'Small lot by the church' } },
+{ id: 'mA3', d: 3, plan: 'A', s: '10:30', e: '11:30', kind: 'see', t: 'Santa Lucía de Tirajana and Ansite', p: 'Tirajana caldera', pin: 'ansite',
+  n: 'Drop into the vast Tirajana caldera. Santa Lucía’s domed church sits among palms; below, the Fortaleza de Ansite is the rock fortress where the aboriginal resistance ended in 1483. The interpretation centre is closed on Mondays, but you can see the rock and walk the path to the through-cave.',
+  facts: ['Legend says some defenders leapt from the rock shouting “Atis Tirma!” rather than surrender.'],
+  info: { Drive: '20 min from Temisas', Hike: 'Optional 30–45 min round trip to the cave, easy to moderate' } },
+{ id: 'mA4', d: 3, plan: 'A', s: '11:45', e: '13:15', kind: 'eat', t: 'Lunch in Tunte', p: 'San Bartolomé de Tirajana', pin: 'tunte',
+  n: 'Santiago de Tunte serves ropa vieja and stews in a garden (Mon 12:00–21:00). El Mirador de Tunte has the view (Mon 09:30–17:00).',
+  info: { Drive: '20 min from Santa Lucía' } },
+{ id: 'mA5', d: 3, plan: 'A', s: '13:30', e: '14:15', kind: 'see', t: 'Fataga', p: 'Valley of a thousand palms', pin: 'fataga',
+  n: 'White houses strung along a ridge above a canyon full of palms. Wander the two streets and the little church square.',
+  info: { Drive: '15 min', Parking: 'Bays along the main road' } },
+{ id: 'mA6', d: 3, plan: 'A', s: '14:30', e: '15:30', kind: 'hike', t: 'Arteara palm grove and necropolis', p: 'Arteara', pin: 'arteara',
+  n: 'An easy walk through a palm oasis to the largest aboriginal burial ground in the archipelago: about 800 cairn tombs on a rock fall.',
+  info: { Hike: 'About 2 km, flat to gentle, 45–60 min', Parking: 'At the start of the hamlet' } },
+{ id: 'mA7', d: 3, plan: 'A', s: '15:40', e: '16:00', kind: 'see', t: 'Degollada de las Yeguas', p: 'Viewpoint on the GC-60', pin: 'yeguas',
+  n: 'The canyon opens out towards the sea and the dunes. Two minutes from the car.' },
+{ id: 'mA8', d: 3, plan: 'A', s: '16:30', e: '18:30', kind: 'hike', t: 'Maspalomas dunes at sunset', p: 'Dunas de Maspalomas', pin: 'dunas',
+  n: 'Walk in from the Playa del Inglés side (the classic viewpoint by the Riu Palace hotel) and head across to the sea. Golden light from about 17:15, sunset about 18:10. Finish at the 1890 lighthouse and La Charca lagoon if you have legs.',
+  facts: ['The dunes cover about 4 km² and keep moving south-west with the trade winds.', 'Parts near the beach are naturist; it is normal here.'],
+  info: { Walk: '2–4 km, soft sand, 1–1.5 h', Parking: 'Paid street parking near the Riu Palace viewpoint, or by the lighthouse at Meloneras', Note: 'Stay on marked paths: the inner dunes are protected' },
+  links: [['Wikipedia', wiki('Maspalomas dunes')]] },
+{ id: 'mA9', d: 3, plan: 'A', s: '18:45', e: '19:40', kind: 'move', t: 'Drive back north', p: 'GC-1', pin: 'pvegueta',
+  n: 'About 50 minutes. Avoid eating in the resorts; the good Monday dinners are back in town.' },
+{ id: 'mA10', d: 3, plan: 'A', s: '20:30', e: '22:30', kind: 'eat', t: 'Dinner at La Travesía de Triana', p: 'Calle Lagunetas 11', pin: 'travesia', book: true,
+  n: 'Open on Mondays, which is rare. Book. Alternatives: Allende Triana or El Vasco de Vegueta, both open Monday.', tags: ['Book ahead'] },
+{ id: 'mA11', d: 3, plan: 'A', s: '22:30', e: '24:30', kind: 'night', t: 'Last night: Plaza de las Ranas', p: 'Triana and Vegueta', pin: 'inquieta',
+  n: 'Monday is quiet, but the frog-fountain square keeps its terraces going (La Inquieta to 02:00) and La Panthère Noire is open every night.' },
+
+/* ---------- MONDAY Plan B ---------- */
+{ id: 'mB1', d: 3, plan: 'B', s: '07:00', e: '08:40', kind: 'move', t: 'Drive west to Tasartico', p: 'GC-2, GC-200 via Agaete and La Aldea', pin: 'tasartico',
+  n: 'About 1 h 35 min. The GC-200 now runs through new tunnels south of Agaete; the last stretch from La Aldea is narrow. Buy water and food in Agaete or La Aldea: there is nothing at the trailhead.' },
+{ id: 'mB2', d: 3, plan: 'B', s: '08:45', e: '15:00', kind: 'hike', t: 'Hike to Playa de Güigüí', p: 'From Tasartico', pin: 'guigui', gem: true,
+  n: 'A real walk: up a stony ravine to a pass at about 600 m, then a long descent into the Güigüí canyon to a black-sand beach between 500 m cliffs, with no road and few people. December temperatures make it far easier than summer, but there is no shade.',
+  facts: ['Güigüí was declared a special nature reserve; the only other access is by boat.', 'The walk back up is the hard part: start the return by 12:30 at the latest.'],
+  info: { Hike: 'About 11–12 km return, about 600 m up and back, 5–6 h with a beach stop', Difficulty: 'Hard, loose stones, no shade, no water', Bring: '2.5 L water each, food, sun hat, proper shoes', Parking: 'Free, by the houses at the end of the road' },
+  links: [['Wikipedia', wiki('Güigüí beach')]] },
+{ id: 'mB3', d: 3, plan: 'B', s: '15:20', e: '16:30', kind: 'eat', t: 'Late lunch in La Aldea', p: 'La Aldea de San Nicolás', pin: 'balcon',
+  n: 'Simple bars around the church square. If you want the famous goat stew instead, Guachinche Motor Grande (to 17:30) is 45 minutes south, but then you lose the sunset on the cliffs.' },
+{ id: 'mB4', d: 3, plan: 'B', s: '17:30', e: '18:25', kind: 'see', t: 'Sunset at Mirador del Balcón', p: 'Andén Verde cliffs', pin: 'balcon',
+  n: 'A platform hanging over sheer sea cliffs, facing west. Sunset about 18:10.',
+  info: { Drive: '15 min from La Aldea', Parking: 'Small lot at the viewpoint' } },
+{ id: 'mB5', d: 3, plan: 'B', s: '18:30', e: '19:45', kind: 'move', t: 'Drive back to Las Palmas', p: 'GC-200, GC-2', pin: 'pvegueta',
+  n: 'About 1 h 10 min. Take the first part slowly in the dusk.' },
+{ id: 'mB6', d: 3, plan: 'B', s: '20:30', e: '22:30', kind: 'eat', t: 'Dinner at La Travesía de Triana', p: 'Calle Lagunetas 11', pin: 'travesia', book: true,
+  n: 'Open on Mondays. Book. Alternatives: Allende Triana or El Vasco de Vegueta.', tags: ['Book ahead'] },
+{ id: 'mB7', d: 3, plan: 'B', s: '22:30', e: '24:00', kind: 'night', t: 'One drink, then bed', p: 'Plaza de las Ranas', pin: 'inquieta',
+  n: 'After that hike you have earned a quiet drink on the frog-fountain square.' },
+
+/* ---------- TUESDAY ---------- */
+{ id: 't1', d: 4, s: '08:15', e: '09:30', kind: 'eat', t: 'Breakfast at the Mercado de Vegueta', p: 'Calle Mendizábal 1', pin: 'mvegueta',
+  n: 'Coffee at a counter, then a plate of fruit you have never seen: red bananas, cherimoya, tunos (prickly pears). Buy queso de flor, mojo and gofio to take home in your hand luggage (solid cheese is fine; jars of mojo go in the liquids bag or check limits).',
+  info: { Hours: 'Mon–Thu 07:00–14:00' } },
+{ id: 't2', d: 4, s: '09:45', e: '11:00', kind: 'see', t: 'Catedral de Santa Ana and its tower', p: 'Plaza Santa Ana', pin: 'santaana',
+  n: 'Gothic palm-tree columns inside, a lift to the roof and a spiral climb up the south tower for the best view of Vegueta’s roofs and the sea. Opens around 10:00 on weekdays. If it is closed, the Museo Canario next door (Tue 10:00–20:00) is excellent.',
+  facts: ['Begun in 1497 and finished in the 19th century, so it mixes Gothic, Renaissance and neoclassical.', 'Entry about €8 including the tower.'],
+  links: [['Wikipedia', wiki('Cathedral of Santa Ana Las Palmas')]] },
+{ id: 't3', d: 4, s: '11:15', e: '12:45', kind: 'hike', t: 'Walk the rim of the Bandama crater', p: 'Caldera de Bandama', pin: 'bandama',
+  n: 'Check out, car loaded, 20 minutes up to the crater. Drive to Pico de Bandama for the 360° view, then walk the rim path, or drop into the crater floor past the old farmhouse and vines. Finish with a glass at Bodega Hoyos de Bandama.',
+  facts: ['The crater is about 1 km across and 200 m deep, formed about 2,000 years ago.', 'Named after Daniel van Damme, a Flemish merchant who planted vines here in the 16th century.'],
+  info: { Drive: '20 min from Vegueta', Hike: 'Rim loop 3.5 km, about 1 h 15 min, some steep loose sections; crater floor 2.5 km return, 200 m down and up', Parking: 'Free at Pico de Bandama and by the trailhead' } },
+{ id: 't4', d: 4, s: '13:00', e: '14:05', kind: 'eat', t: 'Last lunch in a guachinche', p: 'Guachinche Viña Cantera, Valsequillo', pin: 'vinacantera', gem: true,
+  n: 'A country guachinche among vines: potaje de berros (watercress stew) with gofio, pork chops, homemade desserts. Book or arrive at 12:30 to be safe. If time is tight, eat at the market before leaving town instead.',
+  info: { Drive: '20 min from Bandama; 25 min to the airport', Hours: 'Tue–Sun 12:00–17:00' } },
+{ id: 't5', d: 4, s: '14:10', e: '14:45', kind: 'move', t: 'Return the car', p: 'LPA car hire returns', pin: 'lpa',
+  n: 'Refuel near the airport if required by your agreement. Return by 14:45.' },
+{ id: 't6', d: 4, s: '16:30', e: '23:55', kind: 'move', t: 'Fly to Venice via Madrid', p: 'IB1614 LPA 16:30 to MAD 20:15 (T4), IB0683 MAD 21:30 to VCE 23:55', pin: 'lpa',
+  n: 'Hand luggage only: your Iberia fare includes no checked bag. Gran Canaria to Madrid is a domestic Schengen flight, so no passport control. Madrid connection is 75 minutes within T4.' }
+];
+
+/* Extra ideas per day, grouped by area */
+const EXTRAS = [
+  { d: 0, area: 'Las Palmas old town', items: [
+    ['CAAM', 'Free modern art behind a colonial façade on Calle Los Balcones. Tue–Sat to 21:00.', 'caam'],
+    ['Barrio de San Juan and Risco de San Nicolás', 'The colourful houses climbing the hill above Vegueta. Walk up for the view over the old town; go in daylight.', null],
+    ['Gabinete Literario', 'Lavish 1840s club on Plaza de Cairasco, painted ceilings and a café-restaurant open to all.', null],
+    ['Casa Museo Pérez Galdós', 'The novelist’s birthplace in Triana, free guided visits.', 'galdos'],
+    ['Teatro Pérez Galdós', 'Opera house restored by local artist Néstor, by the Guiniguada.', null],
+    ['Kiosco de San Telmo', 'Modernist tiled kiosk café in Parque San Telmo, perfect for a barraquito-style coffee.', 'santelmo']
+  ] },
+  { d: 0, area: 'South-east, near the airport', items: [
+    ['Barranco de las Vacas', 'Short slot canyon of striped volcanic tuff off the GC-550. Popular, so go early or late.', null],
+    ['Ingenio', 'Town of embroidery (calados) and sugar history, next to Guayadeque.', null]
+  ] },
+  { d: 1, area: 'North coast', items: [
+    ['Arehucas rum tour', 'Closed at weekends. Do it Tuesday morning instead if you care (Mon–Thu 09:30–14:00).', 'arehucas'],
+    ['Moya and Los Tilos', 'Laurel forest remnant (laurisilva) and the house of poet Tomás Morales.', null],
+    ['El Roque (Moya)', 'A fishing hamlet perched on a single rock in the sea.', null],
+    ['Sardina del Norte', 'Sheltered cove with crystal water, good for a swim and a fish lunch.', null],
+    ['Tamadaba pine forest', 'High pine forest above Agaete with views of Teide. The road from Artenara is spectacular.', null],
+    ['Artenara cave church and Risco Caído', 'Highest village on the island, cave houses, and a UNESCO cultural landscape of sacred caves (2019).', null]
+  ] },
+  { d: 2, area: 'Summits', items: [
+    ['Cruz de Tejeda', 'The island’s crossroads and parador. Ignore the overpriced stalls.', 'cruztejeda'],
+    ['Artenara', 'Cave houses and the Mirador de Unamuno. 20 minutes from Tejeda.', null],
+    ['Stargazing', 'Gran Canaria’s skies are protected. Pico de las Nieves and Degollada de las Yeguas are official dark-sky viewpoints; bring a jacket.', 'yeguas']
+  ] },
+  { d: 2, area: 'Las Palmas, Sunday', items: [
+    ['Santa Catalina concert', 'Sunday 12:00: a Mecano tribute band behind Parque Santa Catalina (free).', 'catalina'],
+    ['El Confital', 'Wild bay of rock pools at the tip of La Isleta; locals walk here on Sunday afternoons.', 'confital']
+  ] },
+  { d: 3, area: 'South and west', items: [
+    ['Barranco de las Vacas', 'If you skipped it on Friday, it is on the way to Temisas.', null],
+    ['Mogán village', 'The inland old village, not the port: quiet, with a few good bars.', null],
+    ['Arguineguín fishermen’s cooperative', 'Excellent fish, but closed on Mondays (and Wednesdays). Keep for another trip.', null],
+    ['Guachinche Motor Grande', 'Goat stew famous all over the island. Lunch only, closed Wednesday.', 'motorgrande']
+  ] },
+  { d: 4, area: 'On the way to the airport', items: [
+    ['Jardín Canario (Viera y Clavijo)', 'Big botanical garden of Canarian plants in a ravine at Tafira, 10 minutes from Bandama.', null],
+    ['Arehucas rum tour', 'Tuesday 09:30–14:00 in Arucas, 20 minutes from Vegueta; swap it for the cathedral.', 'arehucas'],
+    ['Museo Canario', 'Tuesday 10:00–20:00 in Vegueta, the essential museum of the aboriginal islanders.', 'canario']
+  ] }
+];
+
+/* ================= FOOD ================= */
+const DISHES = [
+  { n: 'Papas arrugadas con mojo', w: 'everywhere', d: 'Small local potatoes boiled in very salty water until the skins wrinkle, with mojo rojo (paprika, garlic, chilli) and mojo verde (coriander or parsley). The test of any kitchen.', say: 'Unas papas arrugadas con mojo, por favor.' },
+  { n: 'Queso de flor and queso asado', w: 'Guía market, Vegueta', d: 'Gran Canaria’s great cheese is curdled with cardoon thistle flowers: soft, slightly bitter, creamy. Grilled cheese comes with mojo or palm honey.', say: '¿Tienen queso de flor de Guía?' },
+  { n: 'Ropa vieja', w: 'Tunte, Teror, guachinches', d: 'Chickpeas, shredded beef or chicken and potatoes, cooked with garlic and paprika. There is also an octopus version.', say: 'Una ración de ropa vieja.' },
+  { n: 'Carne de cabra', w: 'Guayadeque, Motor Grande', d: 'Goat, slow-stewed with spices until it falls apart. Also called harapo de jaira in some places.', say: '¿La cabra es de la casa?' },
+  { n: 'Potaje de berros with gofio', w: 'Viña Cantera, Teror', d: 'Watercress stew with pork and maize. Stir gofio (toasted grain flour) into the broth to make escaldón, eaten with red onion.', say: 'Un potaje de berros con gofio.' },
+  { n: 'Sancocho canario', w: 'traditional houses', d: 'Salted cherne fish, potatoes and sweet potato, with a ball of gofio dough (pella) and mojo. Often a weekend or festive dish.', say: '¿Hay sancocho hoy?' },
+  { n: 'Fish of the day', w: 'Agaete, La Isleta', d: 'Vieja (parrotfish), cherne, sama or abadejo, grilled simply. Ask what came in that morning and pay by weight.', say: '¿Cuál es el pescado del día?' },
+  { n: 'Lapas con mojo verde', w: 'fish restaurants', d: 'Limpets grilled in their shells with green mojo. Very Canarian, very good with cold beer.', say: 'Unas lapas, por favor.' },
+  { n: 'Chorizo de Teror', w: 'Teror Sunday market', d: 'A soft, paprika-red sausage you spread on bread like a pâté. Buy it in the stalls by the basilica.', say: 'Un bocadillo de chorizo de Teror.' },
+  { n: 'Almogrote', w: 'tapas bars', d: 'Hard cheese pounded with garlic, chilli and oil. Originally from La Gomera, found everywhere.', say: 'Un almogrote para compartir.' }
+];
+const SWEETS = [
+  { n: 'Bienmesabe', d: 'Almond, honey and egg-yolk cream from Tejeda. On ice cream, or by the spoon.' },
+  { n: 'Truchas de Navidad', d: 'Christmas turnovers filled with sweet potato, almond or angel-hair pumpkin jam. You are here in exactly the right season: look in bakeries and markets.' },
+  { n: 'Mazapán de Tejeda', d: 'Dense almond cake, nothing like Toledo marzipan.' },
+  { n: 'Bizcochos and suspiros de Moya', d: 'Twice-baked sponge fingers and tiny meringues from Moya, sold in packets at markets.' },
+  { n: 'Frangollo', d: 'Milky maize pudding with raisins, almonds and lemon zest.' },
+  { n: 'Polvito uruguayo', d: 'Cream, meringue and dulce de leche in a glass: a Canarian favourite with a Uruguayan name.' }
+];
+const DRINKS = [
+  { n: 'Ron miel', d: 'Honey rum, usually offered as a free chupito with the bill. Arehucas makes the classic.' },
+  { n: 'Tropical', d: 'The local lager, brewed in Las Palmas since 1924.' },
+  { n: 'Vino de la tierra', d: 'Small volcanic vineyards around Bandama (Monte Lentiscal) and the hills. Ask for a local red or listán blanco.' },
+  { n: 'Café de Agaete', d: 'Europe’s only commercial coffee. Rare and pricey; taste it at the finca.' },
+  { n: 'Cortado leche y leche', d: 'Espresso with condensed milk and a splash of normal milk, served in a small glass.' }
+];
+
+/* places for the Eat tab: key, area, price, what to order, open on [Fri,Sat,Sun,Mon,Tue] */
+const EAT = [
+  { k: 'vega', area: 'Guayadeque', price: '€€', order: 'Croquetas, red mojo, grilled cheese with jam, cabra', open: [1, 1, 1, 0, 0] },
+  { k: 'barguaya', area: 'Guayadeque', price: '€', order: 'Grilled chicken, homemade bread, papas, chipirones', open: [1, 1, 1, 1, 1] },
+  { k: 'guachagui', area: 'Agüimes', price: '€', order: 'Harapo de jaira, ropa vieja, banana mousse', open: [1, 1, 1, 0, 0] },
+  { k: 'monje', area: 'Vegueta', price: '€', order: 'Ensaladilla de batata, salmorejo, bacalao, local wine', open: [1, 1, 1, 1, 1] },
+  { k: 'viruje', area: 'Vegueta', price: '€€', order: 'Croquetas, shrimp omelette', open: [1, 1, 1, 1, 1] },
+  { k: 'flow', area: 'Vegueta', price: '€€', order: 'Pork with crispy potatoes, cocktails', open: [1, 1, 1, 1, 1] },
+  { k: 'travesia', area: 'Triana', price: '€€', order: 'Pulpo, Iberian ham, local cheeses', open: [1, 1, 0, 1, 1] },
+  { k: 'allende', area: 'Triana', price: '€€', order: 'Tuna tartare, empanadas', open: [1, 1, 1, 1, 1] },
+  { k: 'rincon', area: 'Guanarteme', price: '€€', order: 'Suckling pig leg, pork cheeks, Iberian secreto', open: [1, 1, 1, 1, 1] },
+  { k: 'camilo', area: 'La Isleta', price: '€€', order: 'Whatever fish they show you, lapas, papas', open: [1, 1, 1, 0, 0] },
+  { k: 'puntomarino', area: 'La Isleta', price: '€', order: 'Papas Punto Marino, sardines, octopus ropa vieja', open: [1, 1, 1, 0, 1] },
+  { k: 'marinera', area: 'Las Canteras', price: '€€', order: 'Grilled fish, octopus, sardines', open: [1, 1, 1, 1, 1] },
+  { k: 'dedo', area: 'Agaete', price: '€€', order: 'Seafood soup, grilled fish, fried octopus', open: [1, 1, 1, 0, 0] },
+  { k: 'laguete', area: 'Agaete', price: '€', order: 'Menú del día, fish of the day', open: [1, 1, 1, 1, 1] },
+  { k: 'tejeda', area: 'Tejeda', price: '€', order: 'Bienmesabe, almond pastries, turrón ice cream', open: [1, 1, 1, 1, 1] },
+  { k: 'encuentro', area: 'Teror', price: '€€', order: 'Potaje, black potatoes with cheese sauce, garlic prawns', open: [1, 1, 1, 0, 0] },
+  { k: 'tunte', area: 'San Bartolomé', price: '€', order: 'Ropa vieja, stews', open: [1, 1, 1, 1, 1] },
+  { k: 'motorgrande', area: 'Mogán', price: '€', order: 'Goat stew, grilled meats', open: [1, 1, 1, 1, 1] },
+  { k: 'vinacantera', area: 'Valsequillo', price: '€€', order: 'Potaje de berros, pork chop, desserts', open: [1, 1, 1, 0, 1] },
+  { k: 'madrilena', area: 'Santa Catalina', price: '€', order: 'Churros con chocolate', open: [1, 1, 1, 0, 1] }
+];
+const MARKETS = [
+  { k: 'mvegueta', open: [1, 1, 0, 1, 1] },
+  { k: 'mpuerto', open: [1, 1, 1, 1, 1] },
+  { k: 'mguia', open: [1, 1, 1, 0, 0] },
+  { k: 'msanmateo', open: [1, 1, 1, 0, 0] },
+  { k: 'teror', open: [0, 0, 1, 0, 0] },
+  { k: 'berrazales', open: [1, 1, 1, 1, 1] }
+];
+
+/* ================= NIGHT ================= */
+const NIGHTS = [
+  { d: 0, t: 'Friday: Vegueta patios and boleros', p: 'Free patio concerts 19:00–22:00, light show 19:30 or 20:30, tapas on Calle Mendizábal, rooftop at La Peregrina, then live boleros at El Rincón del Bolero until 02:00.' },
+  { d: 1, t: 'Saturday: port side', p: 'Christmas market and the 21:00 Los 600 concert at Santa Catalina, fish at Amigo Camilo, then live music at Imaginario and vinyl at Lambada Records. Churros at La Madrileña until 00:30.' },
+  { d: 2, t: 'Sunday: early night after the dawn', p: 'Light show in Triana, dinner at Rincón de Triana, a walk along Las Canteras. Motown has Sunday karaoke if you are still standing.' },
+  { d: 3, t: 'Monday: last night in Triana', p: 'Monday is the quietest night. La Travesía de Triana for dinner, then Plaza de las Ranas and La Panthère Noire, both open late every day.' }
+];
+const BARS = [
+  { area: 'Vegueta and Triana', keys: ['belvedere', 'peregrina', 'malteses', 'inquieta', 'panthere', 'flow'] },
+  { area: 'Santa Catalina and Las Canteras', keys: ['imaginario', 'lambada', 'motown', 'mpuerto', 'aloe', 'alis'] },
+  { area: 'Up León y Castillo', keys: ['bolero'] }
+];
+const EVENTS = [
+  { d: 0, s: '19:00', t: 'Música en el corazón de Vegueta', p: 'Free Christmas concerts in five patios (Casa de Colón, Casas Consistoriales, Fundación Mapfre, Colegio de Abogados, Los Naranjos), three 30-minute sets each until 22:00. Listed for Fri 11 in the city programme; one site says Sat 12, so check lpacultura.com.', pin: 'colon' },
+  { d: 0, s: '19:30', t: 'Christmas light show', p: 'Plaza de Santa Ana and Calle Mayor de Triana; second show at 20:30 Thursday to Sunday.', pin: 'santaana' },
+  { d: 0, s: '19:00', t: 'Santa Catalina: DJ and Miss Music Band', p: 'Free, behind Parque Santa Catalina. Band at 21:00, DJ again 22:20.', pin: 'catalina' },
+  { d: 0, s: 'All day', t: 'City nativity opens in Parque San Telmo', p: 'Inaugurated on 11 December.', pin: 'santelmo' },
+  { d: 1, s: '08:00', t: 'Farmers’ markets', p: 'Guía 08:00–15:00, Vega de San Mateo 09:00–14:00, Santa Brígida 08:00–14:00.', pin: 'mguia' },
+  { d: 1, s: '19:30', t: 'Christmas light show', p: 'Plaza de Santa Ana and Triana, 19:30 and 20:30.', pin: 'santaana' },
+  { d: 1, s: '21:00', t: 'Santa Catalina: Los 600 in concert', p: 'Free. DJ Ruymán Melián 19:30 and 22:30.', pin: 'catalina' },
+  { d: 2, s: '09:00', t: 'Teror Sunday market', p: 'Around the basilica until about 15:00. San Mateo market until 14:00.', pin: 'teror' },
+  { d: 2, s: '12:00', t: 'Santa Catalina: Mecano tribute and DJ', p: 'Free, midday concert behind the park.', pin: 'catalina' },
+  { d: 2, s: '19:30', t: 'Christmas light show', p: 'Plaza de Santa Ana and Triana, 19:30 and 20:30.', pin: 'santaana' },
+  { d: 3, s: '19:30', t: 'Christmas light show', p: 'Plaza de Santa Ana and Triana, 19:30 only on Mondays.', pin: 'santaana' }
+];
+
+/* ================= KNOW ================= */
+const STAY = [
+  { t: 'Vegueta or Triana (our pick)', p: 'The colonial old town and the 19th-century shopping district either side of the Guiniguada. Everything in the evenings is walkable, the GC-1 and GC-2 are two minutes away for day trips, and there are 24 h car parks. Look for small hotels around Plaza Santa Ana, Calle Peregrina and Calle Cano.' },
+  { t: 'Santa Catalina and Las Canteras', p: 'Beach, port and the liveliest bars. Good if you want a sea view and late nights; getting the car in and out is slower, so pick a hotel with parking. The Alcaravaneras and Guanarteme sides are calmer.' },
+  { t: 'Ciudad Jardín', p: 'Leafy 1900s garden suburb built by the British, between the two. Quiet, with the grand Hotel Santa Catalina in Parque Doramas as the splurge option.' },
+  { t: 'Avoid for this trip', p: 'The southern resorts (Playa del Inglés, Maspalomas, Puerto Rico): chains, buffets and an hour’s drive from the north and the summits.' }
+];
+const STREETS = [
+  ['Calle Los Balcones and Calle Castillo', 'Vegueta’s most intact colonial streets: wooden balconies, carved doorways, CAAM.'],
+  ['Plaza del Pilar Nuevo and Plaza de Santo Domingo', 'Small squares behind Casa de Colón; Santo Domingo has one of the oldest churches in town.'],
+  ['Calle Mendizábal', 'Bar street by the market; busy on Thursday and Friday nights.'],
+  ['Calle Mayor de Triana', 'Modernist and art nouveau façades, pedestrianised, Christmas lights.'],
+  ['Calle Cano and Calle Peregrina', 'Quieter Triana lanes with old shops and the Galdós house.'],
+  ['Plaza de Cairasco and Gabinete Literario', 'Grand 19th-century club building with a café open to all.'],
+  ['Plaza Hurtado de Mendoza (Las Ranas)', 'Frog fountain, terraces, the hinge between Triana and Vegueta.'],
+  ['Paseo de Las Canteras', '3 km seafront promenade; walk it at sunset and at night.'],
+  ['La Isleta', 'Working-class fishing quarter on the peninsula: the best fish restaurants and El Confital.'],
+  ['Barrio de San Juan and San Nicolás', 'Colourful hillside houses above Vegueta with the best old-town view. Daytime.']
+];
+const TOWNS = [
+  ['Teror', 'Calle Real de la Plaza: the finest wooden balconies on the island.'],
+  ['Arucas', 'Stone-arched old centre around the basalt church.'],
+  ['Agaete', 'White village, then the harbour of Puerto de las Nieves.'],
+  ['Gáldar', 'Plaza de Santiago and its dragon tree, next to Cueva Pintada.'],
+  ['Tejeda', 'Almond-tree village on the lip of the caldera.'],
+  ['Agüimes', 'Ochre houses and bronze sculptures.'],
+  ['Fataga', 'Ridge-top white village in a palm valley.']
+];
+const DRIVE = [
+  ['Motorways', 'GC-1 runs from Las Palmas past the airport to the south. GC-2 runs west along the north coast to Agaete. Both free.'],
+  ['Mountain roads', 'Narrow, many hairpins, cyclists and the odd goat. Honk on blind bends. Expect 30–40 km/h averages.'],
+  ['Parking in town', 'Blue zone (zona azul) street parking is paid by meter or app and scarce. Use the 24 h car parks listed on the map. Sundays are easier.'],
+  ['Trailheads', 'Never leave anything visible in the car, especially at Tasartico, La Culata and the dunes.'],
+  ['Fuel', 'Cheaper than mainland Spain and the UK (lower island tax). Many stations are self-service: pay at the kiosk first.'],
+  ['Roque Nublo', 'La Goleta car park is closed to private cars. Booking is needed 09:00–17:00 on that route only. La Culata route needs no booking.']
+];
+const PACK = [
+  'Hand luggage only on the way home: the Iberia fare includes no checked bag. Plan as if liquids are limited to 100 ml.',
+  'Mojo, rum, honey and wine count as liquids. Buy powdered mojo mixes, vacuum-packed cheese and gofio instead, or drink the rum here.',
+  'No knives in hand luggage, including the lovely Canarian naife knives.',
+  'Layers: 20–24°C on the coast by day, 3–10°C on the summits at dawn, and wind.',
+  'Head torch or phone light for Sunday’s dawn and any evening walks.',
+  'Hiking shoes with grip, a small rucksack, 2 litre water bottle, sun hat and sunscreen (the UV is strong even in December).',
+  'Swimsuit: the sea is around 20–21°C, swimmable at Las Canteras and Sardina.'
+];
+const WORDS = [
+  ['Guagua', 'Bus (the whole Canaries say it)'],
+  ['Papas', 'Potatoes, never patatas'],
+  ['Millo', 'Maize'],
+  ['¡Chacho!', 'Wow, hey, mate'],
+  ['¡Fuerte!', 'Amazing, or what a thing'],
+  ['Mi niño, mi niña', 'Friendly address for anyone, any age'],
+  ['Ustedes', 'Canarians use it for “you all” instead of vosotros'],
+  ['Guachinche', 'Informal family eatery, often by a vineyard'],
+  ['Panza de burro', 'Donkey’s belly: the grey cloud layer over the north coast']
+];
+const PHRASES = [
+  ['Una mesa para dos, por favor', 'A table for two, please'],
+  ['Tenemos una reserva a nombre de…', 'We have a booking under the name…'],
+  ['¿Qué nos recomienda de aquí?', 'What local dish do you recommend?'],
+  ['Para compartir', 'To share'],
+  ['¿Pica mucho?', 'Is it very spicy?'],
+  ['La cuenta, por favor', 'The bill, please'],
+  ['¿Se puede aparcar aquí?', 'Can we park here?'],
+  ['¿Dónde empieza el sendero?', 'Where does the trail start?']
+];
+const CURIO = [
+  'The islands are named after dogs, not birds: Pliny recorded Canariae Insulae for the large dogs found there. The canary bird was named after the islands.',
+  'Gran Canaria is called a continent in miniature: dunes, pine forest, laurel forest, desert ravines and alpine summits within an hour’s drive.',
+  'About half the island has been a UNESCO Biosphere Reserve since 2005, and the sacred caves of Risco Caído became World Heritage in 2019.',
+  'Gofio, toasted grain flour, has been eaten since before the Spanish arrived and is still in every kitchen.',
+  'Las Palmas was a key Atlantic stop: Columbus called in 1492 and the city was attacked by Drake in 1595 and the Dutch in 1599.',
+  'Lucha canaria, Canarian wrestling, is a living sport with its own arenas (terreros). Ask locally if a bout is on.',
+  'Las Palmas is often quoted as having one of the most pleasant climates of any city in the world.'
+];
+const CHECKS = [
+  { id: 'car', t: 'Book the car', s: 'Cicar or AutoReisen at LPA, full insurance, pick-up 11:45 Friday, return 14:45 Tuesday.' },
+  { id: 'hotel', t: 'Book the hotel in Vegueta or Triana', s: 'Ask about a car-park deal, early bag drop and Tuesday luggage hold.' },
+  { id: 'vega', t: 'Reserve Restaurante Vega, Fri 13:00', s: 'Guayadeque. Backup: Bar Restaurante Guayadeque, no booking.' },
+  { id: 'cueva', t: 'Book Cueva Pintada for Saturday', s: 'Pick the English tour time; it shapes the morning.' },
+  { id: 'camilo', t: 'Reserve Amigo Camilo, Sat 21:00', s: 'Fish in La Isleta. Backup: Punto Marino XL.' },
+  { id: 'rincon', t: 'Reserve Rincón de Triana, Sun 21:00', s: 'Open on Sunday nights.' },
+  { id: 'travesia', t: 'Reserve La Travesía de Triana, Mon 20:30', s: 'Open on Mondays.' },
+  { id: 'patios', t: 'Check the patio concert date', s: 'lpacultura.com, Friday morning.' },
+  { id: 'monday', t: 'Choose Monday: Plan A or B', s: 'Decide Sunday evening; Plan B needs water and food bought in advance.' },
+  { id: 'pack', t: 'Pack for hand luggage only', s: 'Layers, head torch, hiking shoes, swimsuit.' },
+  { id: 'checkin', t: 'Online check-in', s: 'Jet2 out, Iberia home (both legs on one booking).' }
+];
+const HOST_EN = "Hi! We are booked from Friday 11 to Tuesday 15 December. We land at 11:45 and will arrive around 16:00 by car. Do you have parking, or a discount with a nearby car park? On Tuesday we fly at 16:30: could we leave our bags after check-out until about 13:00? Thank you!";
+const HOST_ES = "¡Hola! Tenemos reserva del viernes 11 al martes 15 de diciembre. Aterrizamos a las 11:45 y llegaremos en coche sobre las 16:00. ¿Tienen aparcamiento o descuento en algún parking cercano? El martes volamos a las 16:30: ¿podríamos dejar las maletas después del check-out hasta las 13:00? ¡Gracias!";
+
+/* ================= APP ================= */
+const $ = s => document.querySelector(s);
+const main = $('#main');
+const toMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const fmt = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+BLOCKS.forEach(b => { b.a0 = b.d * 1440 + toMin(b.s); b.a1 = b.d * 1440 + toMin(b.e); });
+
+/* storage: Claude artifact storage if present, else guarded localStorage, else memory */
+const store = (() => {
+  const K = 'gc26:'; let ls = null;
+  try { localStorage.setItem(K + 't', '1'); localStorage.removeItem(K + 't'); ls = localStorage; } catch (e) { ls = null; }
+  const mem = {};
+  return {
+    get(k, d) { try { if (ls) { const v = ls.getItem(K + k); return v == null ? d : JSON.parse(v); } } catch (e) {} return k in mem ? mem[k] : d; },
+    set(k, v) { mem[k] = v; try { if (ls) ls.setItem(K + k, JSON.stringify(v)); } catch (e) {} try { if (window.storage && window.storage.set) window.storage.set(K + k, JSON.stringify(v), false).catch(() => {}); } catch (e) {} },
+    async hydrate() {
+      if (ls || !window.storage || !window.storage.get) return false;
+      let changed = false;
+      for (const k of ['done', 'checks', 'plan']) {
+        try { const r = await window.storage.get(K + k, false); if (r && r.value != null) { mem[k] = JSON.parse(r.value); changed = true; } } catch (e) { /* no saved value yet */ }
+      }
+      return changed;
+    }
+  };
+})();
+
+const state = {
+  tab: 'now', day: 0, eat: 'dishes', mapCat: 'all', mapDay: 'all', mapMode: 'auto', focus: null, preview: null,
+  plan: store.get('plan', 'A'), done: store.get('done', {}), checks: store.get('checks', {}), open: {}
+};
+
+function canaryNow() {
+  if (state.preview != null) return state.preview;
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const g = t => +parts.find(p => p.type === t).value;
+  const dayIdx = Math.round((Date.UTC(g('year'), g('month') - 1, g('day')) - TRIP0) / 86400000);
+  return dayIdx * 1440 + g('hour') * 60 + g('minute');
+}
+const dayOf = t => Math.floor(t / 1440);
+const activeBlocks = () => BLOCKS.filter(b => !b.plan || b.plan === state.plan);
+const FIRST = Math.min(...BLOCKS.map(b => b.a0));
+const LAST = Math.max(...BLOCKS.filter(b => b.d === 4).map(b => b.a0)) + 30;
+
+const q = s => encodeURIComponent(s);
+const mapsUrl = p => 'https://www.google.com/maps/search/?api=1&query=' + q(p.n.replace(/ \(.*\)/, '') + ', Gran Canaria') + (p.id ? '&query_place_id=' + p.id : '');
+const navUrl = p => 'https://www.google.com/maps/dir/?api=1&destination=' + q(p.n.replace(/ \(.*\)/, '') + ', Gran Canaria') + (p.id ? '&destination_place_id=' + p.id : '') + '&travelmode=driving';
+const searchMaps = name => 'https://www.google.com/maps/search/?api=1&query=' + q(name + ', Gran Canaria');
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); }
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); toast('Copied'); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied'); } catch (x) { toast('Copy failed: press and hold the text instead'); } ta.remove(); }
+}
+
+/* ---------- icons + nav ---------- */
+const IC = {
+  now: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  plan: '<svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>',
+  eat: '<svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-2.5 5-2.5 8h3V21"/></svg>',
+  night: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+  map: '<svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>',
+  know: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  trip: '<svg viewBox="0 0 24 24"><path d="M2.5 13.5 21 6l-3 13-6-4-3 4v-5l9-8"/></svg>'
+};
+const TABS = [['now', 'Today'], ['plan', 'Plan'], ['eat', 'Eat'], ['night', 'Night'], ['map', 'Map'], ['know', 'Know'], ['trip', 'Trip']];
+function renderNav() {
+  $('#nav').innerHTML = TABS.map(([k, l]) => '<button data-a="tab" data-v="' + k + '"' + (state.tab === k ? ' aria-current="page"' : '') + '>' + IC[k] + '<span>' + l + '</span></button>').join('');
+}
+
+/* ---------- contour rings (the island’s caldera in lines) ---------- */
+function contours() {
+  let s = '<svg class="contours" viewBox="0 0 200 200" aria-hidden="true">';
+  for (let r = 1; r <= 9; r++) {
+    const R = 10 + r * 10, pts = [];
+    for (let i = 0; i < 36; i++) {
+      const a = i / 36 * Math.PI * 2, w = 1 + 0.08 * Math.sin(a * 3 + r) + 0.05 * Math.cos(a * 5 - r * 0.7);
+      pts.push([100 + Math.cos(a) * R * w, 100 + Math.sin(a) * R * w * 0.9]);
+    }
+    s += '<path d="M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z" style="opacity:' + (1 - r * 0.07).toFixed(2) + '"/>';
+  }
+  return s + '</svg>';
+}
+
+/* ---------- daylight strip ---------- */
+const S0 = 300, S1 = 1560; // 05:00 to 02:00 next day
+const xp = m => Math.max(0, Math.min(100, (m - S0) / (S1 - S0) * 100));
+function strip(d, t) {
+  const L = activeBlocks().filter(b => b.d === d && b.kind !== 'move');
+  const rise = toMin(SUN.rise), set = toMin(SUN.set), local = t - d * 1440;
+  const showNow = dayOf(t) === d && local >= S0 && local <= S1;
+  return '<div class="strip" role="img" aria-label="Daylight from ' + SUN.rise + ' to ' + SUN.set + '">' +
+    '<span class="lab top" style="left:' + xp(rise) + '%">Sunrise ' + SUN.rise + '</span>' +
+    '<span class="lab top" style="left:' + xp(set) + '%">Sunset ' + SUN.set + '</span>' +
+    '<div class="bar"><div class="daylight" style="left:' + xp(rise) + '%;right:' + (100 - xp(set)) + '%"></div></div>' +
+    L.map(b => '<i class="tick" style="left:' + xp(toMin(b.s)) + '%"></i>').join('') +
+    (showNow ? '<i class="now" style="left:' + xp(local) + '%"></i>' : '') +
+    '<span class="lab" style="left:3%">05:00</span><span class="lab" style="left:' + xp(720) + '%">noon</span><span class="lab" style="left:' + xp(1440) + '%">midnight</span>' +
+    '</div>';
+}
+
+/* ---------- TODAY ---------- */
+function blockRef(b, label, cls, t) {
+  if (!b) return '';
+  const p = b.pin ? pin(b.pin) : null;
+  let prog = '';
+  if (cls === '' && t != null) { const pct = Math.max(0, Math.min(100, (t - b.a0) / (b.a1 - b.a0) * 100)); prog = '<div class="prog"><i style="width:' + pct.toFixed(0) + '%"></i></div>'; }
+  return '<section class="focus ' + cls + '"><div class="when tnum">' + label + ', ' + fmt(b.a0) + ' to ' + fmt(b.a1) + '</div><h3>' + b.t + '</h3><div class="sub">' + b.p + '</div>' + prog +
+    '<div class="acts">' + (p ? '<a class="btn pri" target="_blank" rel="noopener" href="' + navUrl(p) + '">Navigate</a>' : '') +
+    '<button class="btn" data-a="gotoblock" data-v="' + b.id + '">Details</button></div></section>';
+}
+function viewNow() {
+  const t = canaryNow();
+  let d = dayOf(t);
+  const before = t < FIRST, after = t > LAST + 600;
+  const showDay = Math.max(0, Math.min(4, before ? 0 : d));
+  const D = DAYS[showDay];
+  const L = activeBlocks().sort((a, b) => a.a0 - b.a0);
+  const cur = L.filter(b => t >= b.a0 && t < b.a1).pop();
+  const nxt = L.find(b => b.a0 > t);
+  let hero, body = '';
+  const banner = state.preview != null ? '<div class="note">Previewing ' + DAYS[Math.max(0, Math.min(4, d))].short + ' at ' + fmt(t) + '. <button class="btn" data-a="live" style="margin-top:6px">Back to live time</button></div>' : '';
+  if (before) {
+    const rem = FIRST - t, dd = Math.floor(rem / 1440), hh = Math.floor(rem % 1440 / 60), mm = rem % 60;
+    hero = '<div class="kicker">11 to 15 December 2026</div><h1>Gran Canaria</h1><p class="line">Five days, one car, from dawn on the summits to boleros after midnight.</p>';
+    body = '<h2>Wheels up in</h2><div class="count tnum"><div><b>' + dd + '</b><span>days</span></div><div><b>' + hh + '</b><span>hours</span></div><div><b>' + mm + '</b><span>minutes</span></div></div>' +
+      '<p class="sub">Times in this app follow island time, which is the same as UK time in December.</p>';
+  } else if (after) {
+    hero = '<div class="kicker">Hasta la próxima</div><h1>Gran Canaria</h1><p class="line">The extras in the Plan tab are a ready-made list for next time.</p>';
+  } else {
+    hero = '<div class="kicker">' + D.name + ' ' + D.short.split(' ')[1] + ' December' + (showDay === 3 ? (state.plan === 'A' ? ', Plan A' : ', Plan B') : '') + '</div><h1>' + D.theme + '</h1><p class="line">' + D.line + '</p>';
+    body = strip(showDay, t) +
+      (cur ? blockRef(cur, 'Now', '', t) : '<section class="focus next"><div class="when">Now</div><h3>Free time</h3><div class="sub">Nothing scheduled. Check the extras in the Plan tab.</div></section>') +
+      (nxt ? blockRef(nxt, 'Next', 'next') : '');
+    if (showDay === 3 || (showDay === 2 && t % 1440 > 1080)) {
+      body += '<div class="planswitch"><p><b>Monday:</b> choose the plan. You can switch at any time.</p><div class="seg">' +
+        '<button data-a="plan" data-v="A" aria-pressed="' + (state.plan === 'A') + '">Plan A: south</button><button data-a="plan" data-v="B" aria-pressed="' + (state.plan === 'B') + '">Plan B: Güigüí</button></div></div>';
+    }
+    const ev = EVENTS.filter(e => e.d === showDay);
+    if (ev.length) body += '<h2>On today</h2>' + ev.map(e => '<div class="ev"><div class="when tnum">' + e.s + '</div><div><b>' + e.t + '</b><p class="sub">' + e.p + '</p></div></div>').join('');
+  }
+  const done = CHECKS.filter(c => state.checks[c.id]).length;
+  return '<div class="screen"><div class="hero">' + contours() + hero + '</div>' + banner + body +
+    '<h2>Your five days</h2><div class="days">' + DAYS.map((x, i) => '<button class="dtile' + (!before && !after && i === showDay ? ' today' : '') + '" data-a="gotoday" data-v="' + i + '"><b>' + x.short + '</b><span>' + x.theme + '</span></button>').join('') + '</div>' +
+    '<h2>Book and prepare <span class="sub tnum" style="font-family:var(--sans);font-weight:500">' + done + ' of ' + CHECKS.length + '</span></h2><div>' +
+    CHECKS.map(c => '<button class="check" role="checkbox" aria-checked="' + !!state.checks[c.id] + '" data-a="check" data-v="' + c.id + '"><span class="bx"></span><span><span class="tx">' + c.t + '</span><small>' + c.s + '</small></span></button>').join('') + '</div></div>';
+}
+
+/* ---------- PLAN ---------- */
+function blockHtml(b, t) {
+  const p = b.pin ? pin(b.pin) : null, open = !!state.open[b.id], done = !!state.done[b.id];
+  const live = t >= b.a0 && t < b.a1;
+  const tags = [];
+  if (b.gem) tags.push('<span class="tag gem">Local gem</span>');
+  (b.tags || []).forEach(x => tags.push('<span class="tag' + (/Book/.test(x) ? ' book' : '') + '">' + x + '</span>'));
+  if (b.book && !(b.tags || []).some(x => /Book/.test(x))) tags.push('<span class="tag book">Book ahead</span>');
+  const facts = b.facts ? '<div class="facts"><b>Good to know</b><ul>' + b.facts.map(f => '<li>' + f + '</li>').join('') + '</ul></div>' : '';
+  const info = b.info ? '<dl class="info">' + Object.entries(b.info).map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + (p && p.h && !b.info.Hours ? '<dt>Hours</dt><dd>' + p.h + '</dd>' : '') + '</dl>' : (p && p.h ? '<dl class="info"><dt>Hours</dt><dd>' + p.h + '</dd></dl>' : '');
+  const opts = b.opts ? '<ul class="opts">' + b.opts.map(o => '<li><b>' + o[0] + ':</b> ' + o[1] + '</li>').join('') + '</ul>' : '';
+  const links = (b.links || []).map(l => '<a class="btn" target="_blank" rel="noopener" href="' + l[1] + '">' + l[0] + '</a>').join('');
+  const acts = '<div class="acts">' + (p ? '<a class="btn pri" target="_blank" rel="noopener" href="' + navUrl(p) + '">Navigate</a><a class="btn" target="_blank" rel="noopener" href="' + mapsUrl(p) + '">Google Maps</a><button class="btn" data-a="showpin" data-v="' + p.k + '">On our map</button>' : '') +
+    links + '<button class="btn" data-a="done" data-v="' + b.id + '">' + (done ? 'Undo done' : 'Mark done') + '</button></div>';
+  return '<div class="blk k-' + b.kind + (done ? ' done' : '') + (live ? ' live' : '') + '" id="b-' + b.id + '"><div class="t tnum">' + fmt(b.a0) + '<small>' + fmt(b.a1) + '</small></div>' +
+    '<div class="body' + (open ? ' open' : '') + '"><button class="head" data-a="toggle" data-v="' + b.id + '" aria-expanded="' + open + '"><span class="ttl">' + b.t + '</span><span class="pl">' + b.p + '</span><span class="teaser">' + b.n + '</span></button>' +
+    (tags.length ? '<div class="tags">' + tags.join('') + '</div>' : '') +
+    '<div class="more"><div><p class="desc">' + b.n + '</p>' + (b.more ? '<p class="desc">' + b.more + '</p>' : '') + facts + info + opts + acts + '</div></div></div></div>';
+}
+function viewPlan() {
+  const t = canaryNow(), D = DAYS[state.day];
+  const list = activeBlocks().filter(b => b.d === state.day).sort((a, b) => a.a0 - b.a0);
+  const sw = state.day === 3 ? '<div class="planswitch"><p>Decide on the morning, or switch now. The Today tab, map and timings follow your choice.</p><div class="seg">' +
+    '<button data-a="plan" data-v="A" aria-pressed="' + (state.plan === 'A') + '">Plan A: south</button><button data-a="plan" data-v="B" aria-pressed="' + (state.plan === 'B') + '">Plan B: Güigüí</button></div></div>' : '';
+  const drives = list.filter(b => b.info && b.info.Drive).length;
+  const ex = EXTRAS.filter(e => e.d === state.day);
+  const extras = ex.length ? '<h2>If you have time</h2><p class="sub">Swap these in on the day. Tap a name to open it in Maps.</p>' + ex.map(e => '<details class="acc"><summary>' + e.area + '</summary><div class="in">' +
+    e.items.map(i => { const p = i[2] ? pin(i[2]) : null; return '<div class="x"><h4><a target="_blank" rel="noopener" href="' + (p ? mapsUrl(p) : searchMaps(i[0])) + '">' + i[0] + '</a></h4><p>' + i[1] + '</p>' + (p && p.h ? '<div class="m">' + p.h + '</div>' : '') + '</div>'; }).join('') + '</div></details>').join('') : '';
+  return '<div class="screen"><div class="sticky"><div class="seg">' + DAYS.map((d, i) => '<button data-a="day" data-v="' + i + '" aria-pressed="' + (state.day === i) + '">' + d.short + '</button>').join('') + '</div></div>' +
+    '<div class="dayhead"><h2 style="margin:6px 0 4px">' + D.theme + '</h2><p class="sub" style="margin:0">' + D.line + '</p>' +
+    '<div class="meta tnum"><span>Sunrise <b>' + SUN.rise + '</b></span><span>Sunset <b>' + SUN.set + '</b></span><span>Coast <b>20–24°C</b>, summits colder</span></div></div>' + sw +
+    strip(state.day, t) +
+    '<div class="tl">' + list.map(b => blockHtml(b, t)).join('') + '</div>' + extras + '</div>';
+}
+
+/* ---------- EAT ---------- */
+const DN = ['Fri', 'Sat', 'Sun', 'Mon', 'Tue'];
+const wk = o => '<div class="wk">' + DN.map((x, i) => '<span class="' + (o[i] ? '' : 'no') + '">' + x + '</span>').join('') + '</div>';
+function placeItem(k, extra, open) {
+  const p = pin(k);
+  return '<div class="item"><h3>' + p.n + '<small>' + (extra || '') + '</small></h3><p class="small" style="margin:4px 0 0">' + p.b + '</p>' + (open ? wk(open) : '') +
+    (p.h ? '<div class="hrs">' + p.h + '</div>' : '') +
+    '<div class="acts"><a class="btn pri" target="_blank" rel="noopener" href="' + navUrl(p) + '">Navigate</a><a class="btn" target="_blank" rel="noopener" href="' + mapsUrl(p) + '">Google Maps</a><button class="btn" data-a="showpin" data-v="' + k + '">On our map</button></div></div>';
+}
+function viewEat() {
+  const segs = [['dishes', 'Order this'], ['places', 'Where'], ['markets', 'Markets'], ['sweet', 'Sweets']];
+  let body = '';
+  if (state.eat === 'dishes') {
+    body = '<p class="sub" style="margin:14px 0 4px">Ten dishes that are properly Gran Canarian. Lunch is the main meal, from 13:30; dinner from 20:30.</p>' +
+      DISHES.map(d => '<div class="dish"><h3>' + d.n + '<small>' + d.w + '</small></h3><p class="small" style="margin:4px 0 0">' + d.d + '</p><div class="say">Say: ' + d.say + '</div></div>').join('');
+  } else if (state.eat === 'places') {
+    body = '<p class="sub" style="margin:14px 0 4px">Hand-picked, no chains. The day badges show which of your five days each place is open; struck-through means closed.</p>' +
+      EAT.map(e => placeItem(e.k, e.area + ', ' + e.price + '. Order: ' + e.order, e.open)).join('');
+  } else if (state.eat === 'markets') {
+    body = '<p class="sub" style="margin:14px 0 4px">Markets are where the island still shops. Bring cash for the small stalls.</p>' + MARKETS.map(m => placeItem(m.k, '', m.open)).join('');
+  } else {
+    body = '<h2>Sweets</h2>' + SWEETS.map(s => '<div class="dish"><h3>' + s.n + '</h3><p class="small" style="margin:4px 0 0">' + s.d + '</p></div>').join('') +
+      '<h2>Sips</h2>' + DRINKS.map(s => '<div class="dish"><h3>' + s.n + '</h3><p class="small" style="margin:4px 0 0">' + s.d + '</p></div>').join('');
+  }
+  return '<div class="screen"><div class="sticky"><div class="seg">' + segs.map(s => '<button data-a="eat" data-v="' + s[0] + '" aria-pressed="' + (state.eat === s[0]) + '">' + s[1] + '</button>').join('') + '</div></div>' + body + '</div>';
+}
+
+/* ---------- NIGHT ---------- */
+function viewNight() {
+  return '<div class="screen top"><h2 style="margin-top:8px">After dark</h2><p class="sub">Spaniards eat late and the island follows. Bars fill after 23:00 on Friday and Saturday; Sunday and Monday are quieter.</p>' +
+    NIGHTS.map(n => '<div class="note"><b>' + n.t + '</b><br>' + n.p + '</div>').join('') +
+    '<h2>Events on your dates</h2>' +
+    [0, 1, 2, 3].map(d => '<h3 style="margin:16px 0 4px">' + DAYS[d].short + '</h3>' + EVENTS.filter(e => e.d === d).map(e => '<div class="ev"><div class="when tnum">' + e.s + '</div><div><b>' + e.t + '</b><p class="sub">' + e.p + '</p></div></div>').join('')).join('') +
+    '<div class="note warn"><b>Not this year:</b> the famous sand nativity on Las Canteras beach was cancelled for 2026 after a dispute between its organisers and the city. The city says it will return in 2027.</div>' +
+    '<p class="sub">Christmas market (Ciudad de la Navidad, Plaza de Canarias): Mon–Thu 16:00–21:00, Fri–Sun 11:00–21:00. All city events are free; programme on <a href="https://lpacultura.com" target="_blank" rel="noopener">lpacultura.com</a>.</p>' +
+    '<h2>Bars and live music</h2>' + BARS.map(g => '<h3 style="margin:16px 0 0">' + g.area + '</h3>' + g.keys.map(k => placeItem(k, '')).join('')).join('') +
+    '<h2>Late food</h2>' + placeItem('madrilena', 'Santa Catalina') + placeItem('rincon', 'Kitchen to 00:00 every day') +
+    '<p class="sub" style="margin-top:14px">Taxis are cheap: about €8–12 across the city. Leave the car in the car park on big nights.</p></div>';
+}
+
+/* ---------- MAP ---------- */
+let map = null, markers = {};
+function pinsForDay(d) { const ks = new Set(activeBlocks().filter(b => b.d === d && b.pin).map(b => b.pin)); EXTRAS.filter(e => e.d === d).forEach(e => e.items.forEach(i => i[2] && ks.add(i[2]))); return ks; }
+function visiblePins() {
+  const ks = state.mapDay === 'all' ? null : pinsForDay(+state.mapDay);
+  return PINS.filter(p => (state.mapCat === 'all' || p.c === state.mapCat) && (!ks || ks.has(p.k)));
+}
+function popup(p) { return '<b>' + p.n + '</b><br>' + p.b + (p.h ? '<br><span style="opacity:.75">' + p.h + '</span>' : '') + '<br><a target="_blank" rel="noopener" href="' + navUrl(p) + '">Navigate</a> or <a target="_blank" rel="noopener" href="' + mapsUrl(p) + '">open in Google Maps</a>'; }
+function viewMap() {
+  const cats = [['all', 'Everything']].concat(Object.entries(CATS));
+  const days = [['all', 'All days']].concat(DAYS.map((d, i) => [String(i), d.short]));
+  const list = visiblePins();
+  const area = state.mapMode === 'simple'
+    ? offlineMap(list) + '<div class="acts"><button class="btn pri" data-a="maptry">Try the live map again</button></div>'
+    : '<div id="map" role="region" aria-label="Map of places"></div><div class="acts"><button class="btn" data-a="mapsimple">Map not loading? Use a simple layout</button></div>';
+  return '<div class="screen"><div class="sticky"><div class="chips">' + days.map(c => '<button class="chip" data-a="mapday" data-v="' + c[0] + '" aria-pressed="' + (state.mapDay === c[0]) + '">' + c[1] + '</button>').join('') + '</div>' +
+    '<div class="chips" style="margin-top:8px">' + cats.map(c => '<button class="chip" data-a="mapcat" data-v="' + c[0] + '" aria-pressed="' + (state.mapCat === c[0]) + '">' + c[1] + '</button>').join('') + '</div></div>' +
+    area + '<div class="plist" style="margin-top:6px">' + (list.length ? list.map(p => '<button class="row c-' + p.c + '" data-a="focus" data-v="' + p.k + '"><span class="sw"></span><span><b style="font-weight:600">' + p.n + '</b><small>' + p.b + '</small></span></button>').join('') : '<div class="empty">Nothing in this filter. Try All days or Everything.</div>') + '</div></div>';
+}
+function offlineMap(pins) {
+  if (!pins.length) return '<div class="offline"><p class="sub">No places in this filter.</p></div>';
+  const cosl = Math.cos(28 * Math.PI / 180), xs = pins.map(p => p.ln * cosl), ys = pins.map(p => -p.la);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), W = 340, H = 380, pad = 24;
+  const sc = Math.min((W - 2 * pad) / (x1 - x0 || 0.01), (H - 2 * pad) / (y1 - y0 || 0.01));
+  const g = pins.map((p, i) => { const x = pad + (xs[i] - x0) * sc, y = pad + (ys[i] - y0) * sc; return '<g class="c-' + p.c + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" style="fill:var(--c)"/><text x="' + (x + 6).toFixed(1) + '" y="' + (y + 3).toFixed(1) + '">' + p.n.split(/[,(]/)[0].slice(0, 24) + '</text></g>'; }).join('');
+  return '<div class="offline"><p class="sub" style="margin:2px 4px 6px">Street map unavailable, so this is a simple layout of the places, north up. Navigate links still work.</p><svg viewBox="0 0 ' + W + ' ' + H + '">' + g + '</svg></div>';
+}
+function initMap() {
+  const host = $('#map'); if (!host) return;
+  if (!window.L) { state.mapMode = 'simple'; render(true); return; }
+  if (map) { map.remove(); map = null; }
+  map = L.map('map', { zoomControl: false, attributionControl: true });
+  L.control.zoom({ position: 'topright' }).addTo(map);
+  const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
+  let loaded = false, errors = 0;
+  tiles.on('tileload', () => { loaded = true; }); tiles.on('tileerror', () => { errors++; });
+  setTimeout(() => { if (!loaded && errors > 0 && state.tab === 'map' && state.mapMode === 'auto') { state.mapMode = 'simple'; render(true); toast('Map tiles blocked here, showing a simple layout'); } }, 4500);
+  markers = {};
+  const pts = visiblePins();
+  pts.forEach(p => {
+    const m = L.marker([p.la, p.ln], { icon: L.divIcon({ className: '', html: '<div class="pin c-' + p.c + '"></div>', iconSize: [16, 16], iconAnchor: [8, 16], popupAnchor: [0, -14] }) }).bindPopup(popup(p));
+    m.addTo(map); markers[p.k] = m;
+  });
+  if (pts.length) map.fitBounds(L.latLngBounds(pts.map(p => [p.la, p.ln])).pad(0.12), { maxZoom: 15 }); else map.setView([27.96, -15.6], 10);
+  if (state.focus) { const k = state.focus; state.focus = null; setTimeout(() => focusPin(k, true), 50); }
+}
+function focusPin(k, fromInit) {
+  const p = pin(k); if (!p) return;
+  if (state.mapMode === 'simple') { toast(p.n); return; }
+  if (!map) return;
+  if (!markers[k]) { state.mapCat = 'all'; state.mapDay = 'all'; state.focus = k; render(true); return; }
+  map.setView([p.la, p.ln], 15); markers[k].openPopup();
+  if (!fromInit) main.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- KNOW ---------- */
+const acc = (title, inner, open) => '<details class="acc"' + (open ? ' open' : '') + '><summary>' + title + '</summary><div class="in">' + inner + '</div></details>';
+const rows = arr => arr.map(r => '<div class="x"><h4>' + r[0] + '</h4><p>' + r[1] + '</p></div>').join('');
+function viewKnow() {
+  return '<div class="screen top"><h2 style="margin-top:8px">Know before you go</h2><p class="sub">Practical, local and a few stories to tell over dinner.</p>' +
+    acc('Where to stay', STAY.map(s => '<div class="x"><h4>' + s.t + '</h4><p>' + s.p + '</p></div>').join(''), true) +
+    acc('Streets worth walking in Las Palmas', rows(STREETS.map(s => ['<a target="_blank" rel="noopener" href="' + searchMaps(s[0].split(' and ')[0] + ' Las Palmas') + '">' + s[0] + '</a>', s[1]]))) +
+    acc('Best streets in the towns', rows(TOWNS)) +
+    acc('Driving and parking', rows(DRIVE) + '<p class="sub" style="margin-top:8px">Car parks are on the Map tab under Parking.</p>') +
+    acc('Weather and packing', '<ul style="margin:0;padding-left:18px">' + PACK.map(p => '<li style="margin:6px 0">' + p + '</li>').join('') + '</ul>') +
+    acc('Hikes at a glance', rows([
+      ['Roque Nublo from La Culata', '6–7.5 km loop, about 480 m up, 2.5–3 h. Moderate. No booking needed.'],
+      ['Playa de Güigüí from Tasartico', 'About 11–12 km return, about 600 m up and back, 5–6 h. Hard, no shade, carry all water.'],
+      ['Bandama crater rim', '3.5 km loop, 1 h 15 min, some steep loose sections. Crater floor: 2.5 km, 200 m down and up.'],
+      ['Maspalomas dunes', '2–4 km on soft sand, 1–1.5 h. Easy but tiring; go for sunset.'],
+      ['Arteara palm grove', 'About 2 km, flat to gentle, 45–60 min. Easy.'],
+      ['Cenobio de Valerón', 'About 100 steps, 20–30 min. Easy.']
+    ])) +
+    acc('Canarian words', rows(WORDS)) +
+    acc('Useful Spanish', rows(PHRASES)) +
+    acc('Curiosities', '<ul style="margin:0;padding-left:18px">' + CURIO.map(c => '<li style="margin:6px 0">' + c + '</li>').join('') + '</ul>') +
+    acc('Money, tips and safety', rows([
+      ['Emergencies', 'Call 112 for anything: police, ambulance, mountain rescue.'],
+      ['Pharmacies', 'Look for the green cross; a duty pharmacy (farmacia de guardia) is posted on every door.'],
+      ['Tipping', 'Round up or leave 5–10% for good table service. Not expected at bars.'],
+      ['Cards', 'Cards work almost everywhere. Carry some cash for markets and guachinches.'],
+      ['Water', 'Tap water is safe but tastes of minerals; locals drink bottled.']
+    ])) +
+    '<p class="sub" style="margin-top:16px">Opening hours, events and rules were checked on 6 December 2026 from Google Maps listings, the Las Palmas Christmas programme and the Cabildo de Gran Canaria. Small places change hours, so confirm on the day.</p></div>';
+}
+
+/* ---------- TRIP ---------- */
+function viewTrip() {
+  const t = canaryNow(), d = Math.max(0, Math.min(4, dayOf(t)));
+  return '<div class="screen top"><h2 style="margin-top:8px">Flights</h2>' +
+    '<div class="note"><b>Out, Friday 11 December</b><br>Jet2 LS3861, London Luton 07:20 to Gran Canaria 11:45 (4 h 25 min).</div>' +
+    '<div class="note"><b>Home, Tuesday 15 December</b><br>Iberia IB1614 (operated by Iberia Express), Gran Canaria 16:30 to Madrid 20:15, Terminal 4.<br>Iberia IB0683, Madrid 21:30 to Venice Marco Polo 23:55.<br><span class="sub">Fare AONNA0B4 with 0PC: no checked bag. Hand luggage only. Domestic Schengen flight, no passport control.</span></div>' +
+    '<h2>The car</h2><div class="note">Pick up 11:45 Friday at LPA arrivals, return by 14:45 Tuesday. Local firms Cicar and AutoReisen include full insurance with no excess. Photograph the car at pick-up. Leave it in a 24 h car park in the city.<div class="acts"><a class="btn" target="_blank" rel="noopener" href="https://www.cicar.com">Cicar</a><a class="btn" target="_blank" rel="noopener" href="' + navUrl(pin('lpa')) + '">Navigate to the airport</a></div></div>' +
+    '<h2>Message your hotel</h2><div class="note">Asks about parking, and a bag hold on Tuesday.<div class="msg">' + HOST_EN + '</div><div class="acts"><button class="btn pri" data-a="copy" data-v="en">Copy in English</button><button class="btn" data-a="copy" data-v="es">Copiar en español</button></div></div>' +
+    '<h2>Useful links</h2><div class="acts" style="margin-top:0">' +
+    [['Roque Nublo booking', 'https://reservasroquenublo.com'], ['Island trails', 'https://grancanariasenderos.com'], ['Cueva Pintada', 'https://www.cuevapintada.com'], ['City events', 'https://lpacultura.com'], ['Island tourism', 'https://www.grancanaria.com']].map(l => '<a class="btn" target="_blank" rel="noopener" href="' + l[1] + '">' + l[0] + '</a>').join('') + '</div>' +
+    '<h2>Preview a moment</h2><div class="note">See what the Today tab will show at any time of the trip.<div class="acts"><select id="pvDay" aria-label="Day">' + DAYS.map((x, i) => '<option value="' + i + '"' + (i === d ? ' selected' : '') + '>' + x.short + '</option>').join('') + '</select>' +
+    '<input type="time" id="pvTime" value="' + fmt(((t % 1440) + 1440) % 1440) + '" aria-label="Time"><button class="btn pri" data-a="preview">Preview</button><button class="btn" data-a="live">Live</button></div></div>' +
+    '<p class="sub">To keep this on your iPhone: open it in Safari, tap Share, then Add to Home Screen. The map needs signal; everything else works offline once loaded.</p></div>';
+}
+
+/* ---------- render + events ---------- */
+const VIEWS = { now: viewNow, plan: viewPlan, eat: viewEat, night: viewNight, map: viewMap, know: viewKnow, trip: viewTrip };
+function render(keepScroll) {
+  const y = main.scrollTop;
+  if (state.tab !== 'map' && map) { map.remove(); map = null; }
+  main.innerHTML = VIEWS[state.tab]();
+  main.scrollTop = keepScroll ? y : 0;
+  renderNav();
+  if (state.tab === 'map' && state.mapMode === 'auto') initMap();
+}
+const ACTIONS = {
+  tab: v => { state.tab = v; render(); },
+  gotoday: v => { state.day = +v; state.tab = 'plan'; render(); },
+  gotoblock: v => { const b = BLOCKS.find(x => x.id === v); if (!b) return; state.day = b.d; state.open[v] = true; state.tab = 'plan'; render(); const el = document.getElementById('b-' + v); if (el) el.scrollIntoView({ block: 'start' }); main.scrollTop -= 70; },
+  day: v => { state.day = +v; render(); },
+  plan: v => { state.plan = v; store.set('plan', v); render(true); toast(v === 'A' ? 'Monday: Plan A, the south' : 'Monday: Plan B, Güigüí'); },
+  toggle: (v, el) => { state.open[v] = !state.open[v]; const body = el.closest('.body'); body.classList.toggle('open', state.open[v]); el.setAttribute('aria-expanded', state.open[v]); },
+  done: v => { state.done[v] = !state.done[v]; store.set('done', state.done); render(true); },
+  check: v => { state.checks[v] = !state.checks[v]; store.set('checks', state.checks); render(true); },
+  eat: v => { state.eat = v; render(); },
+  mapcat: v => { state.mapCat = v; render(true); },
+  mapday: v => { state.mapDay = v; render(true); },
+  focus: v => focusPin(v),
+  showpin: v => { state.tab = 'map'; state.focus = v; state.mapCat = 'all'; state.mapDay = 'all'; render(); },
+  mapsimple: () => { state.mapMode = 'simple'; render(true); },
+  maptry: () => { state.mapMode = 'auto'; render(true); },
+  copy: v => copyText(v === 'es' ? HOST_ES : HOST_EN),
+  preview: () => { const d = +$('#pvDay').value, tm = $('#pvTime').value || '12:00'; state.preview = d * 1440 + toMin(tm); state.tab = 'now'; render(); },
+  live: () => { state.preview = null; render(true); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (el && ACTIONS[el.dataset.a]) { e.preventDefault(); ACTIONS[el.dataset.a](el.dataset.v, el); }
+});
+
+/* open on the right day during the trip */
+(function initDay() { const t = canaryNow(), d = dayOf(t); if (d >= 0 && d <= 4) state.day = d; })();
+render();
+store.hydrate().then(changed => { if (changed) { state.plan = store.get('plan', 'A'); state.done = store.get('done', {}); state.checks = store.get('checks', {}); render(true); } });
+setInterval(() => { if (state.tab === 'now' && !document.hidden && state.preview == null) render(true); }, 60000);
+</script>
+</body>
+</html>
